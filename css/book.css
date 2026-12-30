@@ -1,0 +1,2170 @@
+:root{
+  --bg:#F5F5F3; --panel:#FFFFFF; --ink:#1B1C1F; --muted:#6B6B6B; --line:#E3E3E0;
+  --accent:#2D4A73; --accent-ink:#FFFFFF; --stage:#F5F5F3; --drop:#EFEFED; --stage2:#E7E6E2;
+  --display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+/* iPad・iPhone を横向きにしたとき、ブラウザが勝手に文字を大きくしないように（縦でも横でも、パソコンと同じ大きさ） */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131416; --panel:#1C1D20; --ink:#E9E8E4; --muted:#9A9993; --line:#2E2F33;
+    --accent:#8FB0DE; --accent-ink:#101318; --stage:#0C0D0E; --drop:#232428; --stage2:#1C1D20;
+    color-scheme:dark;
+  }
+}
+/* 上のバーと「Google ドライブとつなぐ」の枠は、ダークモードでも明るい地のまま：中の文字や入力欄は明るいとき用の色に */
+header:has(#modeLine),#modeLine,.ginvite,.sthead2,#stStep2 .stsum{
+  --bg:#F5F5F3; --panel:#FFFFFF; --ink:#1B1C1F; --muted:#6B6B6B; --line:#E3E3E0; --accent:#2D4A73; --accent-ink:#FFFFFF; --drop:#EFEFED;
+  color-scheme:light; color:var(--ink);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .stfoot .sthow{background:var(--panel)} :root:not([data-theme="light"]) .startsheet .stsub{color:var(--muted)} }
+:root[data-theme="dark"] .stfoot .sthow{background:var(--panel)} :root[data-theme="dark"] .startsheet .stsub{color:var(--muted)}
+:root[data-theme="dark"]{
+  --bg:#131416; --panel:#1C1D20; --ink:#E9E8E4; --muted:#9A9993; --line:#2E2F33;
+  --accent:#8FB0DE; --accent-ink:#101318; --stage:#0C0D0E; --drop:#232428; --stage2:#1C1D20;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.6}
+/* 編集画面の地：真っ白ではなく、白に近い温かいグレー（明るい表示のとき） */
+:root:not([data-theme="dark"]) body{background:#F8F7F4}
+/* 最初の画面を出しているあいだは、後ろの編集画面をスクロールさせない（縦のスクロールバーも出さない） */
+html:has(#startModal:not([hidden])){overflow:hidden}
+.wrap{max-width:min(2400px,100%);margin:0 auto;padding-inline:20px;padding-block:12px 40px}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:-12px 0 0;padding:10px 0 8px;min-width:0;position:sticky;top:0;z-index:30;background:var(--bg)}
+header h1{flex:none;white-space:nowrap}
+.closeed{flex:none;border:0;background:none;padding:2px 4px;font:inherit;font-size:12px;color:#6b5a4f;cursor:pointer;white-space:nowrap;border-radius:6px}
+.closeed:hover,.closeed:focus-visible{color:var(--accent);background:rgba(255,255,255,.7);outline:none}
+h1{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.25;letter-spacing:.03em;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+main{display:flex;flex-direction:column;gap:14px}
+.dropbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:4px;padding:12px 14px;background:var(--panel)}
+.dropbar.dragover{border-color:var(--accent);border-style:solid}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0}
+.picklabel{display:inline-block;user-select:none;-webkit-user-select:none}
+.dropbar{position:sticky;top:var(--hdrH,0px);z-index:25;padding-block:7px}
+/* the strip under the sticky bar is page-coloured, so cards never show in the gap */
+.dropbar::before{content:"";position:absolute;left:-2px;right:-2px;top:-1px;height:1px;background:var(--bg)}
+.dropbar p{margin:0;color:var(--muted);font-size:13px;flex:1 1 220px}
+/* the main settings live right under the drop bar (not in the 設定 menu) */
+.modeline{flex:0 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 7px;margin-left:2px;font-size:12.5px;color:var(--ink)}
+.modeline .mctl{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.modeline .mctl[hidden]{display:none}
+/* ON / OFF take the same room, so nothing to the right moves when 写真集モード is switched */
+.modeline .toggle .tl{display:inline-block;width:2.2em;text-align:left}
+/* 写真を選ぶ / すべての写真を削除: at the top of the side column, above プレビュー */
+.picks{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.picks .picknote{text-align:center;margin-top:-3px}
+.picks #pickMany{position:relative}
+.picks .picknote:empty{display:none}
+/* 使い方: a small pop-over next to the title */
+.howto{position:relative;flex:none;align-self:center}
+.howto summary{list-style:none;cursor:pointer;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 11px 2px 9px;background:var(--panel);white-space:nowrap}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"?";display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--muted);color:var(--panel);font-size:10px;font-weight:700;margin-right:5px;vertical-align:-2px}
+.howto[open] summary{color:var(--ink);border-color:var(--ink)}
+.howto .howbody{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:570px;max-width:calc(100vw - 40px);padding:14px 18px 14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:12.5px;line-height:1.6;color:var(--ink)}
+.howto .howlead{margin:0 0 10px;color:var(--muted);white-space:normal;overflow:visible;font-size:12.5px}
+.howto ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
+.howto ol li::marker{color:var(--muted);font-weight:700}
+.howto li b{display:block;font-weight:700;font-size:12.5px}
+.picks > *{width:100%;box-sizing:border-box;text-align:center;justify-content:center}
+.picks [hidden]{display:none}
+/* 表示の切り替え: ページ一覧 / ページ (one spread, big) / 拡大 (opens the preview) */
+.vseg{display:inline-grid;grid-template-columns:repeat(3,1fr);border:1px solid #CFCFCC;border-radius:5px;overflow:hidden;background:var(--panel)}
+.viewrow{flex:1 1 100%;display:flex;justify-content:center}
+.vseg button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;justify-content:center;padding:5px 8px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.vseg button + button{border-left:1px solid #CFCFCC}
+.vseg button svg{width:14px;height:14px;fill:currentColor}
+.vseg button svg.ln{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.vseg button[aria-pressed=true]{background:#D6D6D3;color:#E0524A}
+.vseg button:hover:not([aria-pressed=true]){background:var(--bg)}
+.spreads.pagemode{grid-template-columns:minmax(0,1fr) !important}
+.spreads.pagemode .spread.pgoff{display:none}
+/* 見開きの端をタップしてめくったときの小さな合図（最初の数回だけ） */
+.pgtapfx{position:fixed;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font-size:34px;line-height:52px;text-align:center;pointer-events:none;z-index:60;animation:pgtapfx .7s ease-out forwards}
+.pgtapfx.l{left:14px}.pgtapfx.r{right:14px}
+@keyframes pgtapfx{0%{opacity:0;transform:scale(.85)}25%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.spreads.pagemode{margin-top:4px}
+.wrap:has(.spreads.pagemode){padding-bottom:0}
+.spreads.pagemode .spine{display:none !important}
+body.tourspine .spreads .spine.tourme{opacity:1 !important}   /* no spread swapping while one spread is shown */
+.spreads.pagemode .stage{aspect-ratio:auto;height:calc(100vh - var(--hdrH,48px) - var(--pgExtra,170px));min-height:380px;padding:8px 54px}
+.spreads.pagemode .spread .bar{padding:16px 16px;align-items:center}
+.spreads.pagemode .spread .bar .icon-btn{width:auto;height:36px;min-width:44px;padding:0 16px;font-size:14px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.spreads.pagemode .spread .bar .icon-btn svg{width:24px;height:17px;flex:none}
+.spreads.pagemode .spread .bar .vopen{font-size:15px;padding:4px 8px}
+.spreads.pagemode .spread .vals .ctr{gap:8px}   /* twice the usual height (beats the 8枚 / 10枚 card style too) */
+/* 見開き表示（Photoback 風）：枠のないカード、うすい線の写真、端に丸い枠線の ‹ ›、前後の見開きを端からのぞかせる */
+.spreads.pagemode .spread,.spreads.pagemode .spread.cover{background:transparent;border:0;box-shadow:none;border-radius:0;outline:0}
+.spreads.pagemode .stage{background:transparent}
+.spreads.pagemode .stage > canvas{box-shadow:0 0 0 1px rgba(0,0,0,.09)}
+.spreads.pagemode .spread .bar{background:transparent;border-top:0}
+/* 一覧：カードは白い地だけ（外枠の線・下の帯の区切り・カードの影はなし）。ページは影で浮かせる */
+.spreads:not(.pagemode) .spread,.spreads:not(.pagemode) .spread.cover{background:var(--panel);border:1px solid transparent !important;box-shadow:none !important;outline:0}
+.spreads:not(.pagemode) .stage{background:transparent;padding:10px 10px 4px}   /* 外枠と写真のあいだに、影が収まるくらいのゆとり */
+.spreads.cols4:not(.pagemode) .stage{padding:8px 8px 3px}
+.spreads.cols5:not(.pagemode) .stage{padding:6px 6px 2px}
+/* 一覧：カードの高さは見開きの形に合わせる（横長のサイズでは上下の余白を詰める） */
+.spreads:not(.pagemode) .stage{aspect-ratio:auto}
+.spreads:not(.pagemode) .stage > canvas{max-height:none}
+.spreads:not(.pagemode) .spread .bar{background:transparent;border-top:0}
+.spreads:not(.pagemode) .spread{overflow:visible}   /* 影を切らない */
+.spreads:not(.pagemode) .pgpeek,.spreads:not(.pagemode) .pgghost{display:none !important}   /* 見開き表示の両脇の「となりのページ」は、一覧では出さない（カードの外にはみ出して見えていた） */
+.spreads:not(.pagemode) .spread .bar .icon-btn.save{display:none !important}   /* 一覧では見開きごとの保存ボタンは出さない（見開き表示・写真の調整・装飾では出す） */
+.spreads:not(.pagemode) .stage > canvas{box-shadow:0 1px 3px rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.08)}
+.spreads:not(.pagemode) .stage > canvas.halfpage{box-shadow:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.14)) drop-shadow(0 5px 10px rgba(0,0,0,.08))}   /* 片側だけのページ（扉など）は、ページの形に影 */
+.spreads.pagemode .spread .bside{font-size:12px;font-weight:400;color:var(--muted)}
+.spreads.pagemode .spread .bar .bside .vopen.pn{font-size:12px;font-family:var(--body);font-weight:400;color:var(--muted)}
+.spreads.pagemode .spread .pval{font-size:11px;color:var(--muted);opacity:.85}
+.spreads.pagemode .pgarrow:not(.over){width:40px;height:40px;border:1.5px solid #8A8A8A;background:rgba(255,255,255,.85);color:#555;box-shadow:none}
+.spreads.pagemode .pgarrow:not(.over):not(:disabled):hover{background:#555;border-color:#555;color:#fff}
+.spreads.pagemode .pgarrow:not(.over):disabled{opacity:0;pointer-events:none}
+.spreads.pagemode .spread .bar .bside .vopen.pn{visibility:hidden}
+#pageNav{display:none !important}
+.pgnum{display:none}
+.spreads.pagemode .spread .bar .pgnum:not([hidden]){display:block;position:absolute;left:0;right:0;top:50%;height:0;font-size:12px;color:var(--muted);line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.spreads.pagemode .spread .bar .pgnum span{position:absolute;top:0;transform:translate(-50%,-50%);white-space:nowrap}
+.spreads.pagemode .spread .bar .pgnum.stack:not([hidden]){position:relative;top:auto;left:auto;right:auto;grid-column:1/-1;height:12px;margin:-4px 0 6px}
+.spreads.pagemode .spread .bar .pgnum.stack span{transform:translateX(-50%)}
+.pgtip{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,4px);background:rgba(40,41,44,.88);color:#fff;font-size:12px;line-height:1;padding:6px 9px;border-radius:5px;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+.pgtip.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .18s ease,transform .18s ease,visibility 0s}
+.pgpeek{position:absolute;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.08);z-index:1;transition:opacity .25s}
+/* 見開きのページ送り：すべっているあいだは、写真をカードの中だけに見せる。端の「のぞき」はいったん隠す */
+.stage.pgslide{overflow:hidden}
+.stage.pgslide .pgpeek{opacity:0;transition:none}
+.pgghost{position:absolute;z-index:2;pointer-events:none;display:block}
+.pgpeek[hidden]{display:none}
+.pagenav{display:flex;align-items:center;justify-content:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.pagenav[hidden]{display:none}
+.pgarrow{position:absolute;z-index:3;width:38px;height:38px;border-radius:50%;border:1.5px solid #3a3b3f;background:var(--panel);color:#2a2b2e;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pgarrow[hidden]{display:none}
+.pgarrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pgarrow:disabled{opacity:.25;cursor:default}
+.pgarrow:not(:disabled):hover{background:#2a2b2e;color:#fff}
+#pgLabel{min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
+.modeline .mq input[type=range]{width:70px}
+.modeline .mq output{font-size:12px;color:var(--ink);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.modeline .mctl > span,.modeline .mctl > label{font-size:12px;color:var(--muted);font-weight:600}
+.modeline select{max-width:none;font-size:12.5px;padding:4px 8px;height:30px}
+.sample-note{font-size:11px;letter-spacing:.08em;color:var(--muted)}
+
+.spreads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.spreads.cols4:not(.pagemode){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.spreads.cols5:not(.pagemode){grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wrap:has(.spreads.cols4:not(.pagemode)){max-width:min(2400px,100%)}
+.spreads .stage{padding:6px;aspect-ratio:1.3}
+.spreads .spine{top:10px}
+@media (hover:hover){.spreads .spine{opacity:0}.spreads .spread:hover .spine,.spreads .spine:focus-visible{opacity:.9}}
+.spreads.cols4:not(.pagemode) .bar{grid-template-columns:auto 1fr;padding:4px 10px}
+.spreads.cols4:not(.pagemode) .num{font-size:13px;padding:0 2px}
+.spread{container-type:inline-size}
+@container (max-width:420px){.vals{gap:4px}.vals b,.vals small{font-size:11px}.vals span{gap:3px}.meta{font-size:10px}}
+@container (max-width:330px){.vals small{display:none}.meta{visibility:hidden;width:0;overflow:hidden}}
+@container (max-width:400px){.vals small{display:none}.bar .num{max-width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.spreads.cols4:not(.pagemode) .bar{gap:4px}
+/* 見開きごと移動のボタン：前の大きさの70% */
+.spreads .spine{padding:5px 12.6px}
+.spreads .spine .bars{width:15.4px;height:8.4px;background:linear-gradient(currentColor 0 0) top/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 1.5px no-repeat}
+@media (max-width:1400px){.spreads.cols5:not(.pagemode){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1100px){.spreads.cols4:not(.pagemode){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.spreads,.spreads.cols4:not(.pagemode){grid-template-columns:1fr}}
+.seg{display:inline-flex;flex-shrink:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:4px 7px;font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.spread{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.spread.dragover{outline:2px solid var(--accent);outline-offset:-2px}
+.stage{background:var(--stage);padding:34px 14px 14px;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;max-width:100%}
+.stage{position:relative}
+.spine{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,21,24,.72);color:#fff;font-size:11px;letter-spacing:.04em;cursor:grab;touch-action:none;user-select:none;white-space:nowrap;opacity:.85;transition:opacity .15s,background .15s}
+.spine:active{cursor:grabbing}
+@media (pointer:coarse){.spine{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none}.spine.held{opacity:1;background:var(--accent);color:var(--accent-ink);border-color:transparent;transform:translateX(-50%) scale(1.12)}}
+.spine:hover,.spine:focus-visible{opacity:1;background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.spine .bars{width:14px;height:8px;background:linear-gradient(currentColor 0 0) top/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 1.5px no-repeat}
+.stage canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bar{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:5px 12px;position:relative}
+.num{font-family:var(--display);font-size:15px;min-width:1.4em;white-space:nowrap;line-height:1.2}
+.vopen{background:none;border:1px solid transparent;border-radius:3px;color:var(--ink);cursor:pointer;padding:0 6px}
+.vopen:hover{border-color:var(--line);background:var(--bg)}
+.grip{display:flex;align-items:center;gap:4px;cursor:grab;touch-action:none;user-select:none;padding:2px 6px 2px 2px;border-radius:3px;border:1px solid transparent}
+.grip:hover{border-color:var(--line);background:var(--bg)}
+.grip .dots{font-family:var(--body);font-size:14px;color:var(--muted);letter-spacing:-1px}
+.ghost.pair{width:140px;aspect-ratio:auto;height:auto}
+.slot{position:relative;width:52px;aspect-ratio:2/3;background:var(--drop);border:1px dashed var(--line);border-radius:3px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.dragover{border-color:var(--accent);border-style:solid}
+.slot.filled{cursor:grab;touch-action:none}
+.stage canvas{cursor:pointer}
+/* a card showing only one page (表紙の裏 / 裏表紙の裏 left out): the shadow follows the page, not the whole canvas */
+.stage canvas.halfpage{box-shadow:none;filter:drop-shadow(0 5px 9px rgba(0,0,0,.2))}
+.stage canvas.filled:active{cursor:grabbing}
+.danger{background:none;color:#B23B30;border:1px solid #B23B30;border-radius:3px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.danger:hover{background:#B23B30;color:#fff}
+.danger.armed{background:#B23B30;color:#fff}
+.actions .left{display:flex;gap:8px;flex-wrap:wrap}
+.slot.target{outline:2px solid var(--accent);outline-offset:2px}
+.spread.target .stage{outline:2px solid var(--accent);outline-offset:-4px}
+.dragging-src{opacity:.35}
+body.moving,body.moving *{cursor:grabbing!important;user-select:none}
+.ghost{position:fixed;z-index:50;width:64px;aspect-ratio:2/3;object-fit:cover;pointer-events:none;border:2px solid var(--accent);border-radius:3px;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:translate(-50%,-60%) rotate(-3deg)}
+.slot .clear{position:absolute;top:2px;right:2px;z-index:2;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.slot .clear:hover{background:#000}
+.slot .trim{position:absolute;bottom:2px;right:2px;z-index:2;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.slot .trim.on{background:var(--accent);color:var(--accent-ink)}
+.rotrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.rotrow .icon-btn.flip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rotrow .icon-btn{width:auto;padding:0 10px;height:30px;font-size:13px;gap:4px}
+.zoomrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px}
+.zoomrow input{width:100%;accent-color:var(--accent)}
+.zoomrow output{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,11,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--panel);color:var(--ink);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:min(640px,100%);width:100%}
+.sheet h3{margin:0;font-size:15px;font-weight:700}
+.startsheet{max-width:950px;padding:0;gap:0;overflow:hidden;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:stIn .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes stIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.startsheet h3{font-size:18px}
+.startsheet .ststep{display:flex;flex-direction:column;gap:14px;padding:0 26px 22px}
+.startsheet .ststep[hidden]{display:none}
+.startsheet #stStep2{padding-top:0;--c:#E8836B;--t:#FFF1EC}
+.startsheet #stStep2.c2{--c:#2E9C8F;--t:#E6F5F2}.startsheet #stStep2.c3{--c:#D9A21B;--t:#FFF6DD}.startsheet #stStep2.c4{--c:#7A62C2;--t:#F0ECFB}
+.sthead2{margin:0 -26px 4px;padding:18px 26px;display:flex;align-items:center;gap:14px;background:var(--t)}
+.sthead2 .stic{width:58px;height:50px;border-radius:12px;background:color-mix(in srgb,var(--c) 22%,#fff);color:var(--c);display:flex;align-items:center;justify-content:center}
+.sthead2 .stic svg{width:46px;height:35px}
+.sthead2 .stkicker{margin-bottom:4px;color:var(--c)}
+.sthead2 h3{font-size:19px;margin:0}
+#stStep2 .stchips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+#stStep2 .stchips button:hover:not([aria-pressed=true]){border-color:var(--c)}
+#stStep2 .stsum{background:var(--t)}
+#stStep2 #stGo{background:var(--c);border:0;border-radius:999px;padding:10px 24px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+#stStep2 #stGo:hover{filter:brightness(1.05);transform:translateY(-1px)}
+#stStep2 #stBack{border-radius:999px}
+/* a bright, confetti-dotted band at the top of the first question */
+.sthero{margin:0 -26px;padding:26px 26px 22px;text-align:center;color:#3a2b22;
+  background:radial-gradient(circle at 8% 30%,rgba(255,255,255,.75) 0 3px,transparent 4px),radial-gradient(circle at 92% 22%,rgba(255,255,255,.7) 0 4px,transparent 5px),radial-gradient(circle at 80% 78%,rgba(255,255,255,.6) 0 3px,transparent 4px),radial-gradient(circle at 18% 82%,rgba(255,255,255,.55) 0 2.5px,transparent 3.5px),radial-gradient(circle at 50% 12%,rgba(255,255,255,.5) 0 2px,transparent 3px),linear-gradient(120deg,#FFD9C7 0%,#FFE9B8 35%,#D9F0E6 70%,#DCE4FF 100%)}
+.stkicker{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.24em;color:#B4573A;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.sthero h3{font-size:22px;letter-spacing:.04em;margin:0}
+.startsheet .stsub{margin:6px 0 0;font-size:13px;color:#6b5a4f;line-height:1.7;text-align:center}
+.stchoices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.stcard{--c:#E8836B;--t:#FFF1EC;position:relative;display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;column-gap:14px;row-gap:3px;align-items:center;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s}
+.stcard.c2{--c:#2E9C8F;--t:#E6F5F2}.stcard.c3{--c:#D9A21B;--t:#FFF6DD}.stcard.c4{--c:#7A62C2;--t:#F0ECFB}
+.stcard:hover,.stcard:focus-visible{transform:translateY(-3px);border-color:var(--c);background:var(--t);box-shadow:0 10px 22px rgba(0,0,0,.08);outline:none}
+.stcard .stic{grid-row:1 / 3;width:64px;height:56px;border-radius:12px;background:var(--t);color:var(--c);display:flex;align-items:center;justify-content:center;font-style:normal;transition:transform .2s}
+.stcard:hover .stic{transform:rotate(-4deg) scale(1.06);background:#fff}
+.stcard .stic svg{width:50px;height:38px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.stcard b{font-size:15px;align-self:end}
+.stcard span{font-size:11.5px;color:var(--muted);line-height:1.55;align-self:start}
+.stnote{margin-right:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.stfoot .stnote-r{margin-right:0;margin-left:auto}   /* 最初の画面：ボタンは左、「使い方」は右 */
+#stStep1 .stfoot{justify-content:flex-start}
+#stStep1 .stfoot .stopen,#stStep1 .stfoot .stkeep{font-size:9.5px !important;padding:6.3px 12.6px !important;gap:4px}   /* 今の70%の大きさ */
+#stStep1 .stfoot .stopen svg{width:10.5px !important;height:10.5px !important}
+.stfoot .sthow{border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-size:12px;border-radius:999px;padding:3px 11px;cursor:pointer;line-height:1.5}
+.stfoot .sthow:hover,.stfoot .sthow[aria-expanded=true]{color:var(--ink);border-color:#9a8a80}
+.stfoot .stpriv{font-size:11px;color:var(--muted);text-decoration:none;white-space:nowrap}.stfoot .stpriv:hover{color:var(--ink);text-decoration:underline}   /* 最初の画面：プライバシーポリシーへのリンク（Google の審査で必要） */
+.stfoot .sthow{white-space:nowrap}
+.stfoot .stlegal{display:inline-flex;gap:10px;align-items:center}   /* 利用規約・プライバシーポリシーは並べて1組 */
+@media (max-width:600px){.stfoot .stnote-r{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}.stfoot .stlegal{flex-basis:100%;justify-content:flex-end}}
+.sthowbox{background:var(--bg);border-radius:12px;padding:12px 16px;font-size:12.5px;line-height:1.6}
+.sthowbox ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.sthowbox li b{display:block}
+.stkeep{width:auto;border:1.5px solid #CDBFB4;background:#fff;color:#5a4a40;font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 16px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.stkeep:hover{border-color:#B4573A;color:#B4573A;background:#FFF6F2;transform:translateY(-1px)}
+/* 最初の画面の下の段：［アーカイブ］［パソコンのファイルを開く］［前回の設定のまま始める］は同じ見た目・同じ動き */
+#stOpenFile{border-color:#CDBFB4;background:#fff;color:#5a4a40}
+#stOpenFile:hover{border-color:#B4573A;color:#B4573A;background:#FFF6F2;transform:translateY(-1px)}
+.strow{display:flex;align-items:flex-start;gap:12px}
+.strow[hidden]{display:none}
+.stlab{flex:none;width:7.4em;font-size:13px;font-weight:700;padding-top:6px;white-space:nowrap}
+.stchips{display:flex;flex-wrap:wrap;gap:6px}
+.stchips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;border-radius:6px;padding:6px 12px;cursor:pointer}
+.stchips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.stsum{white-space:pre-line;margin:2px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:12.5px;line-height:1.6;color:var(--ink)}
+.stfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}
+.stfoot button{width:auto;padding:9px 18px;font-size:13.5px}
+@media (max-width:560px){.stchoices{grid-template-columns:1fr}}
+.sheet h3 span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+/* 装飾：見出しの右に説明。折り返したときも、1行目の書き出しにそろえる */
+#textTitle{display:flex;align-items:baseline}
+#textTitle span{display:block;min-width:0;line-height:1.7}
+.cropstage{background:var(--stage2);border-radius:3px;display:flex;justify-content:center;padding:0;position:relative}
+.cnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:72px;border:0;border-radius:6px;background:rgba(27,28,31,.55);color:#fff;font-size:34px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
+.cnav:hover:not(:disabled){background:rgba(27,28,31,.8)}
+.cnav:disabled{opacity:.18;cursor:default}
+.cnav.prev{left:8px}.cnav.next{right:8px}
+.crophead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.crophead .rotrow{flex-wrap:nowrap}
+.cropstage canvas{display:block;max-width:100%;cursor:grab;touch-action:none}
+.cropstage canvas:active{cursor:grabbing}
+.actions{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pairslots{display:none!important}
+.meta{font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}
+.icon-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:3px;cursor:pointer}
+.icon-btn:hover{border-color:var(--accent)}
+.lay{width:30px;height:26px;padding:0}
+.ctr{display:flex;gap:6px;align-items:center;justify-content:center}
+.icon-btn.save{width:auto;min-width:30px;height:26px;padding:0 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.icon-btn.save:disabled{opacity:.4;cursor:default}
+.icon-btn.save:disabled:hover{border-color:var(--line)}
+.spread.cover{order:-2;outline:2px solid var(--accent);outline-offset:-2px}
+.spread.pagecard .stage canvas{box-shadow:none;cursor:default}
+.spread.pagecard .num{padding:0 6px}
+.pbar{grid-template-columns:auto 1fr!important;min-height:36px}
+.pmeta{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay svg rect{fill:none;stroke:currentColor;stroke-width:1.4}
+.lay .l1{display:none}
+.lay[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lay[aria-pressed="true"] .l1{display:inline}.lay[aria-pressed="true"] .l2{display:none}
+.fallback{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+.fallback img{width:100%;border:1px solid var(--line)}
+
+/* the panel keeps its inner width; when 設定 opens and it overflows, the scrollbar is added outside it (column is auto-sized) */
+aside{background:var(--panel);border:1px solid var(--line);border-radius:4px;position:sticky;top:calc(var(--hdrH,0px) + 4px);max-height:calc(100vh - var(--hdrH,0px) - 16px);overflow-y:auto;overflow-x:hidden}
+.sidein{width:208px;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;gap:20px}
+@media (max-width:900px){aside{max-height:none;overflow:visible}.sidein{width:auto}}
+@media (max-width:900px){aside{position:static}}
+/* 右の列：上に PHOTO BOOK MAKER、その下の枠は左の写真の上端にそろえる */
+.grid{grid-template-rows:auto 1fr;row-gap:0}
+.grid>main{grid-column:1;grid-row:1 / span 2}
+.brand{grid-column:2;grid-row:1;height:var(--dropH,48px);display:flex;align-items:center;justify-content:center;position:sticky;top:var(--hdrH,0px);z-index:24;font-family:var(--body);font-weight:700;color:#B4573A;letter-spacing:.22em;font-size:13px;white-space:nowrap;padding-left:.22em}
+.grid>aside{grid-column:2;grid-row:2;margin-top:var(--alignY,0px);top:calc(var(--hdrH,0px) + var(--dropH,48px) + var(--alignY,0px));max-height:calc(100vh - var(--hdrH,0px) - var(--dropH,48px) - var(--alignY,0px) - 12px)}
+@media (max-width:900px){.brand{display:none}.grid>main,.grid>aside{grid-column:1;grid-row:auto}.grid>aside{margin-top:0}.grid{grid-template-rows:none;row-gap:20px}}
+.sec{display:flex;flex-direction:column;gap:10px}
+/* same 48px height as プレビュー: the format line sits tight under the label */
+#saveAll,#saveSingles,#saveSheet{height:48px;padding:0 10px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+#saveAll .sub,#saveSingles .sub,#saveSheet .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:.04em;opacity:.8;margin-top:2px}
+.sec h2,.sec .sechead.h2box{margin:4px 0 0;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--ink);padding:7px 10px;border-radius:4px;border-left:3px solid var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.sec .sechead.h2box{padding:4px 6px 4px 10px}
+.sec .sechead.h2box h2{margin:0;padding:0;border:0;background:none;flex:1}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.row label{font-size:13px}
+.row output{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);width:100%;grid-column:1/-1}
+button{font:inherit}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:3px;padding:12px 14px;font-weight:700;font-size:15px;letter-spacing:.04em;width:100%;cursor:pointer}
+.primary:disabled,.small:disabled{opacity:.4;cursor:not-allowed}
+.small{background:var(--accent);color:var(--accent-ink);border:0;border-radius:3px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.outline{background:none;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.blkbtn{position:absolute;z-index:3;transform:translate(-50%,-100%);font:inherit;font-size:11px;line-height:1.4;padding:3px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.9);color:#5a554e;cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .15s}
+.stage:hover .blkbtn,.blkbtn.on,.blkbtn:focus-visible{opacity:1}
+.blkbtn.on{background:#2A8C7F;border-color:#2A8C7F;color:#fff}
+@media (pointer:coarse){.blkbtn{opacity:.92}}
+.sharebtn{width:100%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35}
+/* アイコン付きのメニューボタン：アイコン・題（左そろえ）・右に形式と枚数の小さな札 */
+#saveAll,#saveSheet,#saveSingles,#shareBook{display:grid !important;grid-template-columns:22px minmax(0,1fr) auto;column-gap:9px;align-items:center;padding:6px 9px 6px 12px !important;height:auto !important;min-height:44px;text-align:left}
+#saveAll .mi,#saveSheet .mi,#saveSingles .mi,#shareBook .mi{display:block;width:22px;height:22px;font-style:normal}
+#saveAll .mi svg,#saveSheet .mi svg,#saveSingles .mi svg,#shareBook .mi svg{display:block;width:22px;height:22px}
+#saveAll .mt,#saveSheet .mt,#saveSingles .mt,#shareBook .mt{display:block;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#saveAll .bd,#saveSheet .bd,#saveSingles .bd,#shareBook .bd{font-size:10.5px;font-weight:500;letter-spacing:0;line-height:1;padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.2);white-space:nowrap}
+#shareBook{grid-template-columns:22px minmax(0,1fr)}#shareBook .bd{display:none}
+#shareBook.live .mi{grid-row:1 / span 2}
+#shareBook.live .bd{grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:0;background:none;font-size:10.5px;font-weight:600;color:#2A8C7F}
+#shareBook.live .bd::before{content:"";width:7px;height:7px;border-radius:50%;background:#E8862E}
+#shareBook .msub{display:block;margin-top:2px;font-size:10.5px;font-weight:500;opacity:.75;line-height:1.2}
+.mhead{font-size:11px;color:var(--muted);margin:6px 2px -2px;letter-spacing:.04em}
+.sharebtn .sub{display:block;font-size:11px;font-weight:500;opacity:.8}.sharebtn:disabled{opacity:.4;cursor:not-allowed}
+.shlbl{font-size:11.5px;color:var(--muted);margin:12px 0 -6px}
+.shrow2{display:flex;gap:8px;align-items:center;margin-top:10px}
+.shrow2 .shbox{margin-top:0;flex:1 1 auto;width:auto;min-width:0}
+.shcp1{flex:0 0 auto;min-width:72px;text-align:center;text-decoration:none;box-sizing:border-box;font:inherit;font-size:12.5px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#5a554e;cursor:pointer;white-space:nowrap}
+.shcp1:hover{background:#f4f2ee}
+.shbox{display:block;width:100%;margin-top:10px;box-sizing:border-box;height:34px;padding:6px 10px;border:1px solid #dcd9d3;border-radius:6px;font:inherit;font-size:13.5px;font-weight:400;letter-spacing:0;background:#f6f5f2;color:#222;outline:none}
+#shareLink{font-size:13px;letter-spacing:0}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;padding:0;cursor:pointer;font:inherit}
+.status{font-size:12px;color:var(--muted);margin:0}
+.status:empty{display:none}
+.slot:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewer{position:fixed;inset:0;z-index:45;background:#0E0F11;color:#E9E8E4;display:grid;grid-template-rows:auto 1fr auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px}
+.vbar .vt{font-family:var(--display);font-size:18px;letter-spacing:.04em}
+.vbar .vt small{font-family:var(--mono);font-size:12px;color:#9A9993;margin-left:10px}
+.vclose{background:none;border:1px solid #3A3B40;color:#E9E8E4;border-radius:3px;padding:6px 12px;font-size:13px;cursor:pointer}
+.vclose:hover{border-color:#8FB0DE}
+#vClose{min-height:44px;padding:6px 16px}
+#vGridBtn{padding:10px 26px;font-size:16px;font-weight:700;letter-spacing:.08em;border-color:#8FB0DE;color:#fff;min-width:120px}
+#vGridBtn:hover{background:rgba(143,176,222,.15)}
+.vstage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px 64px;touch-action:pan-y}
+.vstage canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 18px 50px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);transition:opacity .18s ease}
+.vstage canvas.fade{opacity:0}
+/* めくり用の短冊の絵には、本の外側の影と「枠に収める」決まりを効かせない（影が重なって濃くなる・写真に上下のすき間ができるのを防ぐ） */
+.vstage .flipwrap canvas{box-shadow:none;max-width:none;max-height:none;object-fit:fill;transition:none}
+.vstage{cursor:pointer}
+.flipwrap{position:absolute;perspective:2600px;perspective-origin:50% 45%;box-shadow:0 18px 50px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.flipwrap .leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.flipwrap .strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.flipwrap .face{position:absolute;top:0;bottom:0;left:-1px;right:-1px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.flipwrap /* iPhone・iPad（Safari の仕組み）では、表の面にも3Dの向きを持たせないと裏側から表が透けて見える（めくり終わりに前のページが映る） */
+.face{-webkit-transform:rotateY(0deg) translateZ(.5px);transform:rotateY(0deg) translateZ(.5px)}
+.face.back{-webkit-transform:rotateY(180deg) translateZ(.5px);transform:rotateY(180deg) translateZ(.5px)}
+.flipwrap .shade{position:absolute;inset:0;opacity:0}
+.flipwrap .undershade{position:absolute;top:0;height:100%;opacity:0}
+.flipwrap .undershade.l{background:linear-gradient(to left,rgba(0,0,0,.55),transparent 75%)}
+.flipwrap .undershade.r{background:linear-gradient(to right,rgba(0,0,0,.55),transparent 75%)}
+.flipwrap .castshade{position:absolute;top:0;height:100%;opacity:0}
+.flipwrap .castshade.r{background:linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,.15) 40%,transparent 85%)}
+.flipwrap .castshade.l{background:linear-gradient(to left,rgba(0,0,0,.5),rgba(0,0,0,.15) 40%,transparent 85%)}
+.varrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:4px;background:rgba(255,255,255,.06);color:#E9E8E4;font-size:26px;cursor:pointer}
+.varrow:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.varrow:disabled{opacity:.2;cursor:default}
+.varrow.prev{left:10px}.varrow.next{right:10px}
+.vbtns{display:flex;gap:8px}
+.vclose[aria-pressed="true"]{background:#8FB0DE;color:#101318;border-color:#8FB0DE}
+.vgrid{overflow:auto;min-height:0;padding:12px 20px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr));gap:8px 22px;align-content:start}
+.vgrid.fit{justify-content:center;align-content:center;padding:10px 64px 14px;gap:6px 16px}
+#vGridPrev{display:none;top:calc(50% + 24px)}.viewer.gridmode #vGridPrev{display:block}
+/* 一覧の並べ方・［‹］・スワイプは端末を問わず同じ。余白だけ、その端末の矢印の大きさに合わせる */
+@media (pointer:coarse){.vgrid.fit{padding:10px 48px 14px}}
+.vitem{background:none;border:0;padding:0;color:#C9C8C3;cursor:pointer;display:flex;flex-direction:column;gap:3px;line-height:1.3;align-items:center;font-family:var(--mono);font-size:12px}
+.vitem .vpno{position:relative;display:block;width:100%;height:1.3em}
+.vitem .vpno i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.vitem canvas{display:block;width:100%;height:auto;box-shadow:0 8px 22px rgba(0,0,0,.55);transition:transform .15s}
+.vitem:hover canvas,.vitem:focus-visible canvas{transform:translateY(-3px)}
+.vitem:focus-visible{outline:2px solid #8FB0DE;outline-offset:6px}
+.vgrid.light .vitem{color:#3A3B3F}
+.vgrid.light .vitem canvas{box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.vgrid.light .vitem:focus-visible{outline-color:var(--accent)}
+.viewer.gridmode .vstage{display:none}
+/* ［一覧］はページ番号の並びの最後に置く（右上のボタンは使わない） */
+#vGridBtn{display:none !important}.vstrip button.vsgrid{margin-left:8px;padding:0 12px;font-family:inherit;font-weight:600;letter-spacing:.06em}
+.viewer:not(.gridmode) .vgrid{display:none}
+/* iPad の全画面：上の時計・電池の下にバーをさげ、見出しは左上の ✕ の右へ */
+.viewer.vfs{padding-top:max(env(safe-area-inset-top,0px),26px)}
+
+/* プレビュー：ページ番号のボタンは上のバーの真ん中に、［一覧／見開き］［閉じる］はいつも右端に。下の行をなくしたぶん、写真を縦に大きく。左上の「見開き 3 / 14」「一覧 ○組」の表示はやめる */
+.viewer{grid-template-rows:auto 1fr}
+.vbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center}
+.vbar .vt{grid-column:1}.vbar .vstrip{grid-column:2}
+.vbar .vbtns{grid-column:3;justify-self:end}
+.vbar .vstrip{padding:0;min-width:0}
+.viewer .vbar .vt{visibility:hidden;font-size:0}
+.viewer .vstage{padding-bottom:6px}
+.viewer.vfs .vbar{grid-template-columns:minmax(72px,1fr) minmax(0,auto) minmax(max-content,1fr)}
+/* ページが多くても［閉じる］はつぶさない。iPad の全画面は上の余白を詰める */
+#vClose{white-space:nowrap}
+/* ［閉じる］はページ番号のボタンと同じ高さに（パソコン 28px、iPad・スマホ 24px） */
+#vClose{min-height:0;height:28px;padding:0 14px;display:inline-flex;align-items:center}
+.viewer.vfs .vbar{padding-top:0;padding-bottom:0}
+.viewer.vfs .vstrip{padding-top:4px;padding-bottom:4px}
+/* ページ番号の列は横にだけ動かす（縦の指の動きで全画面が終わったり、画面ごと動いたりしないように） */
+.vbar .vstrip{touch-action:pan-x;overscroll-behavior:contain}
+@media (max-width:640px){.vbar{grid-template-columns:minmax(0,1fr) auto}.vbar .vstrip{grid-column:1 / -1;grid-row:2;margin-top:6px}.vbar .vbtns{grid-column:2;grid-row:1}}
+/* スマホ・iPad の縦向き：写真に重なる ‹ › は出さない（左右のスワイプでめくれる）。横向きは今まで通り */
+@media (pointer:coarse) and (orientation:portrait){.viewer .varrow:not(#vGridPrev),.pgarrow{display:none !important}}
+.viewer.vfson{touch-action:none}
+.viewer.vfson .vgrid{touch-action:pan-y}
+.vstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 16px 14px}
+.vstrip button{min-width:32px;height:28px;border:1px solid #3A3B40;background:none;color:#9A9993;border-radius:3px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.vstrip button[aria-current="true"]{background:#8FB0DE;color:#101318;border-color:#8FB0DE}
+@media (max-width:640px){.vstage{padding:8px 12px}.varrow{top:auto;bottom:8px;transform:none;height:44px}}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.toggle .knob{width:28px;height:16px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.toggle .knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.toggle[aria-checked="true"]{color:var(--accent)}
+.toggle[aria-checked="true"] .knob{background:var(--accent)}
+.toggle[aria-checked="true"] .knob::after{transform:translateX(12px)}
+.toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shadowRows{display:flex;flex-direction:column;gap:10px;transition:opacity .15s}
+.shadowRows.off{opacity:.4;pointer-events:none}
+.sechead.boxed{border:1px solid var(--line);border-radius:4px;padding:6px 8px 6px 12px}
+.tplbox{margin-top:4px;border:1px solid var(--line);border-radius:4px}
+.tplbox summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;font-size:13px}
+.tplbox summary::-webkit-details-marker{display:none}
+.tplbox summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;align-self:center;margin-right:2px;flex-shrink:0}
+.tplbox[open] summary::before{transform:rotate(45deg)}
+.tplbox .tplrows.off{opacity:.45}
+.tplbox summary:hover{background:var(--bg)}
+.tplbox .tplrows{padding:4px 12px 12px}
+.tplrow{display:grid;grid-template-columns:6.5em 1fr;gap:8px;align-items:center;font-size:13px}
+.tplrow select{grid-column:auto}
+.tplrows{display:flex;flex-direction:column;gap:6px}
+/* each value is centred under its own page: the row spans the whole bar, split in two halves */
+.vals{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;gap:0;min-width:0;pointer-events:none}
+.vals>span{padding-inline:52px}
+/* 保存 sits at the right end of the bar */
+.bar>.icon-btn.save{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:1}
+/* the layout + save pair sits at the exact centre of the card (under the gutter) */
+.bar .ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto}
+.vals span{min-width:0;white-space:nowrap}
+.vals span{display:flex;justify-content:center;align-items:baseline;gap:6px;min-height:1.4em}
+.vals small{font-size:13px;color:#C0392B;font-weight:500}
+.vals b{font-size:13px;color:#C0392B;letter-spacing:.04em}
+.settings{border-top:1px solid var(--line);margin-inline:-12px;margin-bottom:0}
+.sidehow{margin-top:-10px;padding:0 2px}
+.grid>aside:has(.howto[open]){z-index:29}
+.sidehow .howto .howbody{position:fixed;top:auto;left:auto}
+.settings summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:14px 12px;font-weight:700;font-size:14px}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;align-self:center;margin-right:2px;flex-shrink:0}
+.settings[open] summary::before{transform:rotate(45deg)}
+.settings summary small{font-weight:400;font-size:11px;color:var(--muted);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.settings summary{background:var(--bg)}
+.settings summary:hover{background:color-mix(in srgb, var(--bg) 85%, var(--ink))}
+.settings summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.setbody{display:flex;flex-direction:column;gap:20px;padding:4px 12px 14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- 表紙の文字 ---------- */
+.icon-btn.txtbtn{width:auto;min-width:30px;height:26px;padding:0 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.icon-btn.txtbtn.on{background:#2F8F6B;color:#fff;border-color:#2F8F6B}   /* 装飾あり: green, apart from the navy buttons and the red warnings */
+.tsheet{max-width:min(2000px,100%);width:100%;height:calc(100vh - 32px)}
+.tlayout{display:grid;grid-template-columns:minmax(0,1fr) var(--tpw,330px);gap:14px;min-height:0;flex:1}
+.tstage{background:var(--stage2);border-radius:3px;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0;min-width:0;overflow:hidden;position:relative}
+.tpbtn{position:absolute;transform:translate(-50%,-100%);border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tpbtn:hover:not(:disabled){background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.7)}
+.tpbtn:disabled{opacity:.4;cursor:default}
+.tstage canvas{display:block;touch-action:none;outline:none}
+.tpanel{overflow:auto;display:flex;flex-direction:column;gap:9px;min-height:0;padding-right:4px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tchip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tchip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#tText{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:#111;resize:vertical;min-height:52px}
+.tsec{font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.tsec span{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tfonts{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg)}
+.tfonts h4{grid-column:1/-1;margin:6px 0 0;font-size:11px;color:var(--muted);font-weight:700}
+.tfonts h4:first-child{margin-top:0}
+.tfont{border:1px solid transparent;background:var(--panel);border-radius:3px;padding:5px 4px 3px;cursor:pointer;color:var(--ink);text-align:center;min-width:0}
+.tfont:hover{border-color:var(--line)}
+.tfont .fs{display:block;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.tfont small{display:block;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--body)}
+.tfont[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tcolors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tsw{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.tsw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.tpanel input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer}
+.tpanel .zoomrow{grid-template-columns:5.4em 1fr 3.6em;gap:8px;font-size:12px}
+.tpanel .zoomrow output{text-align:right;font-family:var(--mono);font-size:11px}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px}
+.tbtns .icon-btn{width:auto;padding:0 9px;height:28px;font-size:12px}
+.tbtns .icon-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tsheet .hint{margin:0}
+.stybox{border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.stybox summary{cursor:pointer;padding:6px 10px;font-size:12px;font-weight:700;color:var(--ink)}
+.stybody{display:flex;flex-direction:column;gap:6px;padding:0 8px 8px}
+#tStyName{width:100%;font:inherit;font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:#111}
+.stylist{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+.styrow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:3px;padding:4px 6px;background:var(--panel)}
+.stypv{flex:1;min-width:0;display:flex;flex-direction:column;background:#4a4b50;border-radius:2px;padding:3px 6px}
+.styname{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stypv small{font-size:9px;color:#d8d7d2;font-family:var(--body)}
+.stybtns{display:flex;gap:4px;flex-shrink:0}
+.stybtns .icon-btn{width:auto;height:24px;padding:0 6px;font-size:11px}
+.stybtns .stydel{color:#B23B30}
+.tsub{border:1px solid var(--line);border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+.trow{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.tsubbody{display:flex;flex-direction:column;gap:6px}
+.tclr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.tbtns .icon-btn{padding:0 8px}
+@media (max-width:820px){.tlayout{grid-template-columns:1fr;grid-template-rows:minmax(240px,42vh) auto}.tsheet{height:auto;max-height:calc(100vh - 32px);overflow:auto}}
+/* ---------- 表紙の文字パネル: grouped-list look (iOS 設定アプリ風) ---------- */
+.tpanel.ios{--ig:#F2F2F7;--ic:#FFFFFF;--isep:rgba(60,60,67,.14);--ilab:#6D6D72;--itint:rgba(45,74,115,.08);
+  background:var(--ig);border-radius:14px;padding:12px 12px 16px;gap:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",var(--body);color:#1C1C1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tpanel.ios{--ig:#1C1C1E;--ic:#2C2C2E;--isep:rgba(84,84,88,.55);--ilab:#8E8E93;--itint:rgba(143,176,222,.14);color:#F2F2F7}}
+:root[data-theme="dark"] .tpanel.ios{--ig:#1C1C1E;--ic:#2C2C2E;--isep:rgba(84,84,88,.55);--ilab:#8E8E93;--itint:rgba(143,176,222,.14);color:#F2F2F7}
+.ios .ihead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.ios .ihead span{font-size:20px;font-weight:700;letter-spacing:.02em}
+.ios .iadd{border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:6px 14px;cursor:pointer}
+.ios .iadd:active{opacity:.75}
+.ios .iheadbtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+.isimg .txo{display:none!important}
+.ieditor:not(.isimg) .imo{display:none!important}
+#tAddImg{cursor:pointer}
+.ios .tchip .thumb{width:26px;height:26px;object-fit:contain;border-radius:4px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/8px 8px;flex-shrink:0}
+/* ＋追加・複製・削除 are the same size */
+.ios .ihead span{white-space:nowrap}
+.ios .iheadbtns .iadd,.ios .iheadbtns .isml{height:30px;min-width:0;padding:0 10px;font-size:12.5px;font-weight:600;line-height:30px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
+.ios .isml{border:0;background:rgba(118,118,128,.14);color:var(--accent);font:inherit;font-size:12px;font-weight:600;border-radius:999px;padding:6px 11px;cursor:pointer}
+.ios .isml.danger{color:#FF3B30}
+.ios .isml:active{opacity:.7}
+.ios .isml:disabled{opacity:.35;cursor:default}
+.ios .icard{background:var(--ic);border-radius:12px;overflow:hidden;margin-bottom:10px;flex-shrink:0}
+.ios .ipad{padding:10px}
+.ios .ilabel{font-size:12px;color:var(--ilab);padding:0 14px 6px;display:flex;justify-content:space-between;gap:8px;letter-spacing:.04em}
+.ios .ilabel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ios .ieditor{display:flex;flex-direction:column}
+/* text list */
+.ios .ilist{display:flex;flex-direction:column}
+.ios .tchip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:7px 14px;cursor:pointer;font-size:14px;color:inherit;position:relative}
+.ios .tchip + .tchip::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--isep)}
+.ios .tchip .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ios .tchip .ck{width:16px;color:var(--accent);font-weight:700;text-align:center;flex-shrink:0}
+.tchip .leye{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-4px 0;border-radius:6px;color:#8a857d;flex-shrink:0;cursor:pointer}
+.tchip .leye:hover{background:rgba(0,0,0,.06);color:#333}
+.tchip .leye.off{color:#c2bdb4}
+.tchip.hid .tx,.tchip.hid .thumb,.tchip.hid .ltype{opacity:.38}
+.ios .tchip[aria-pressed=true]{background:none}
+.ios .tchip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ios .iempty{margin:0;padding:12px 14px;font-size:12px;color:var(--ilab)}
+.ios .ilist:empty{display:none}
+.ios .layhd{color:#A8A8AD;font-size:16px;line-height:1;cursor:grab;padding:2px 4px 2px 0;margin-left:-4px;touch-action:none;user-select:none}
+.ios .layhd:active{cursor:grabbing}
+.ios .tchip.dragging{box-shadow:0 6px 18px rgba(0,0,0,.18);background:var(--ic);position:relative;z-index:2}
+.ios .titxt{padding:0 14px 8px;background:none}
+.ios .titxt textarea#tText{display:block;width:100%;box-sizing:border-box;border:0;border-radius:9px;background:var(--ic);color:inherit;font:inherit;font-size:15px;line-height:1.45;padding:6px 11px;resize:none;overflow:hidden;min-height:0;outline:none;box-shadow:inset 0 0 0 1px var(--isep)}
+.ios .titxt textarea#tText:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.ios .tchip[aria-pressed=true]{padding-bottom:6px}
+/* rows */
+.ios .irow{display:flex;align-items:center;gap:10px;padding:5px 14px;min-height:34px;position:relative;font-size:14px}
+.ios .irow + .irow::before,.ios .isub::before,.ios .isub + .irow::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--isep)}
+.ios .isub{position:relative;background:color-mix(in srgb,var(--ic) 92%,var(--ilab))}
+.ios .isub .irow{padding-left:28px}
+.ios .isub .irow + .irow::before{left:28px}
+.ios .isw{justify-content:space-between}
+.ios .ixp{all:unset;display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;font-size:14px;color:inherit;min-height:28px}
+.ios .ixp .chev{width:7px;height:7px;border-right:2px solid #A8A8AD;border-bottom:2px solid #A8A8AD;transform:rotate(-45deg);transition:transform .15s;margin-left:2px}
+.ios .ixp[aria-expanded=true] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.ios .ixp:disabled{cursor:default}
+.ios .ixp:disabled .chev{opacity:0}
+.ios .ixp:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.ios .zoomrow{display:grid;grid-template-columns:5.2em 1fr 5.2em;gap:10px;font-size:14px}
+.ios .inum{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.ios .inum input{width:4.3em;border:0;border-radius:7px;background:var(--ig);color:inherit;font-family:var(--mono);font-size:12px;text-align:right;padding:4px 6px;outline:none;-moz-appearance:textfield}
+.ios .inum input::-webkit-inner-spin-button,.ios .inum input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ios .inum input:focus{box-shadow:0 0 0 2px var(--accent)}
+.ios .inum i{font-style:normal;font-size:11px;color:var(--ilab);width:.9em}
+.ios .zoomrow label{color:inherit}
+.ios .mkell{display:flex;flex-direction:column;min-width:0}
+.ios .mkell input{width:100%;margin:0}
+.ios .mkcap{display:flex;justify-content:space-between;font-size:10px;color:var(--ilab);line-height:1;margin-top:2px}
+.ios .ichip#tCrReset{height:28px;padding:0 16px;border-radius:6px;background:rgba(118,118,128,.14);color:var(--accent);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center}
+/* 形: each button is drawn in its own shape */
+.ios .ipos .ichip.tmask{width:38px;height:38px;min-width:0;padding:0;font-size:11.5px;border-radius:0;flex:0 0 auto}
+.ios .ipos .ichip.tmask[data-m=round]{border-radius:10px}
+.ios .ipos .ichip.tmask[data-m=circle]{border-radius:50%}
+/* 上下・左右 lock: sits on the line between the paired rows */
+.ios .crlock{position:absolute;left:calc(14px + 2.2em);bottom:0;transform:translateY(50%);z-index:2;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--ic);color:#B4B4B8;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ios .crlock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.ios .crlock .shk{transform:translate(2.4px,-1px);transition:transform .12s}
+.ios .crlock:hover{color:var(--ilab)}
+.ios .crlock[aria-pressed=true]{color:var(--accent)}
+.ios .crlock[aria-pressed=true] rect{fill:currentColor}
+.ios .crlock[aria-pressed=true] .shk{transform:none}
+.ios .zoomrow output{text-align:right;font-family:var(--mono);font-size:11px;color:var(--ilab)}
+.ios input[type=range]{accent-color:var(--accent)}
+.ios textarea#tText{display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:12px 14px;resize:vertical;min-height:64px;outline:none}
+.ios input[type=color]{width:32px;height:32px;border:0;border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+.ios input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.ios input[type=color]::-webkit-color-swatch{border:1px solid var(--isep);border-radius:50%}
+/* iOS switch */
+.ios .toggle{border:0;background:none;padding:0;gap:0}
+.ios .toggle .tl{display:none}
+.ios .toggle .knob{width:40px;height:24px;background:#E3E3E8}
+.ios .toggle .knob::after{width:20px;height:20px;top:2px;left:2px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.ios .toggle[aria-checked="true"] .knob{background:#34C759}
+.ios .toggle[aria-checked="true"] .knob::after{transform:translateX(16px)}
+/* segmented control */
+.ios .iseg{display:flex;flex:1;background:rgba(118,118,128,.14);border-radius:9px;padding:2px;gap:2px}
+.ios .iseg button{flex:1;border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:6px 0;border-radius:7px;cursor:pointer}
+.ios .iseg button[aria-pressed=true]{background:var(--ic);box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+.ios .iseg button:disabled{opacity:.35;cursor:default}
+/* chips, buttons */
+.ios .ichips{display:flex;flex-wrap:wrap;gap:6px}
+.ios .ichip{border:0;background:rgba(118,118,128,.12);color:inherit;font:inherit;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
+.ios .ipos > span{flex:1}
+.ios .iclr{display:flex;align-items:center;gap:8px}
+.ios .ilname{display:flex;flex-direction:column;line-height:1.3}
+.ios .ilname small{font-size:10.5px;color:var(--ilab)}
+.ios #tIlBox{position:relative}
+.ios #tIlBox::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--isep)}
+.ios .iclr .ichip{font-size:11px;padding:5px 10px}
+.ios .iclr .ichip[aria-pressed=true] + input[type=color]{opacity:.45}
+.ios .ifxp{flex-direction:column;align-items:stretch;gap:8px}
+.ios .ifxp > span{font-size:12px;color:var(--ilab)}
+.ios .ifxp > span + .ichips{margin-bottom:4px}
+.ios .ipos .ichip{min-width:78px;text-align:center}
+/* row buttons: same flat 6px-corner look as ＋文字 / 複製 */
+.ios .ipos .ichip,.ios .ichip[data-al]{height:28px;padding:0 12px;border-radius:6px;background:rgba(118,118,128,.14);color:var(--accent);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.ios .ichip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.ios .ichip:active{background:rgba(118,118,128,.24)}
+.ios .iactions{display:flex;flex-direction:column}
+.ios .irowbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;padding:9px 14px;text-align:center;cursor:pointer;position:relative}
+.ios .irowbtn + .irowbtn::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--isep)}
+.ios .irowbtn.danger{color:#FF3B30}
+/* colours & fonts inside cards */
+.ios .tcolors{gap:6px;flex-wrap:nowrap;padding:3px}
+.ios .tsw{width:22px;height:22px;flex-shrink:0;border:1px solid var(--isep)}
+.ios .tcolors input[type=color]{width:22px;height:22px;flex-shrink:0}
+.ios .tfonts{border:0;border-top:1px solid var(--isep);background:none;padding:0;max-height:none;overflow:visible;display:block}
+.ios .ipad:has(> .tfonts){padding:0}
+.ios .fgrp{position:relative}
+.ios .fgrp + .fgrp::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--isep)}
+.ios .fgrp summary{list-style:none;display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:14px}
+.ios .fgrp summary::-webkit-details-marker{display:none}
+.ios .fgrp .gn{flex:1}
+.ios .fgrp .gc{font-size:12px;color:var(--ilab);font-family:var(--mono)}
+.ios .fgrp .chev{width:7px;height:7px;border-right:2px solid #A8A8AD;border-bottom:2px solid #A8A8AD;transform:rotate(-45deg);transition:transform .15s;margin-left:4px}
+.ios .fgrp[open] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.ios .tfadd{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--isep)!important;background:none!important;cursor:pointer}
+.ios .tfadd .fs{font-size:20px;color:var(--accent)}
+.ios .tfont{position:relative}
+.ios .tfont .fdel{position:absolute;top:2px;right:5px;font-size:11px;color:#A8A8AD;padding:2px;line-height:1}
+.ios .tfont .fdel:hover{color:#FF3B30}
+.ios .fnote{margin:0;padding:0 14px 12px;font-size:11px;color:var(--ilab);line-height:1.5}
+.ios .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 12px}
+.ios .tfonts h4{font-size:11px;color:var(--ilab);font-weight:600;margin:10px 2px 2px;letter-spacing:.04em}
+.ios .tfont{background:var(--ig);border-radius:10px;border:2px solid transparent;padding:5px 4px 4px}
+/* sample and font name at the same size */
+.ios .tfont .fs{font-size:13px;line-height:1.5}
+.ios .tfont small{font-size:13px;line-height:1.35;color:var(--ilab);white-space:normal;overflow:visible;word-break:break-word}
+.ios .tfont[aria-pressed=true]{border-color:var(--accent);box-shadow:none;background:var(--itint)}
+/* マイスタイル */
+.ios .stybox{border:0;background:var(--ic)}
+.ios .stybox summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:9px 14px;font-size:14px;font-weight:600;color:inherit;cursor:pointer}
+.ios .stybox summary::-webkit-details-marker{display:none}
+.ios .stybox .chev{width:8px;height:8px;border-right:2px solid #C4C4C7;border-bottom:2px solid #C4C4C7;transform:rotate(-45deg);transition:transform .15s}
+.ios .stybox[open] .chev{transform:rotate(45deg)}
+.ios .stybody{padding:0 12px 10px;gap:5px}
+.ios #tStyName{border:0;background:var(--ig);border-radius:7px;padding:5px 10px;font-size:12.5px;color:inherit}
+.ios .ibtnrow{display:flex;gap:8px}
+.ios .ibtn{flex:1;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:9px 6px;cursor:pointer}
+/* この文字を保存・まとめて保存: same pill as ＋ 文字 */
+.ios .ibtn:not(.plain){flex:0 0 auto;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.ios .ibtn:not(.plain):active{opacity:.75}
+/* 保存 buttons: square, darker grey, to the right */
+/* 一時保存 / バックアップ: the same two-column layout and button size */
+.ios .isaverow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ios .isaverow .ibtn.isave{height:26px;padding:0 6px;font-size:12px;border-radius:6px;background:#77787D;width:100%;white-space:nowrap}
+.ios .ibtn.isave{background:#5A5B60;color:#fff;border-radius:6px;height:30px;padding:0 12px;font-size:12.5px;font-weight:600}
+.ios .ibtn.isave:hover{background:#4A4B50}
+.ios .stynote{font-size:11px;font-weight:400;color:var(--ilab);margin-left:4px}
+.ios .ibackup{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;border-top:1px solid var(--isep);padding-top:6px;margin-top:3px}
+.ios .isavelab{font-size:11px;color:var(--ilab);border-top:1px solid var(--isep);padding-top:6px;margin-top:2px}
+.ios .ibackup .iblab{grid-column:1/-1;font-size:11px;color:var(--ilab)}
+.ios .ibktog{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer}
+.ios .ibktog svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ios .ibackup.closed .ibktog svg{transform:rotate(-90deg)}
+.ios .ibackup.closed .ibtn{display:none}
+.ios .ibackup .ibtn.plain{height:26px;padding:0 6px;font-size:12px;border-radius:6px;white-space:nowrap}
+.ios .ibtn.plain{background:rgba(118,118,128,.12);color:var(--accent)}
+.ios .inote{margin:0;font-size:11px;color:var(--ilab);line-height:1.5}
+.ios .inote.accent{color:var(--accent)}
+.ios .inote.accent:empty{display:none}
+.ios .stylist{gap:6px}
+.ios .styrow{border:0;background:var(--ig);border-radius:10px;padding:6px 8px 6px 4px;gap:4px}
+.ios .styhd{cursor:grab;color:#A8A8AD;font-size:16px;line-height:1;padding:6px 4px;touch-action:none;user-select:none}
+.ios .styhd:active{cursor:grabbing}
+.ios .styrow.dragging{box-shadow:0 6px 18px rgba(0,0,0,.18);transform:scale(1.02);position:relative;z-index:2}
+body.stydragging, body.stydragging *{cursor:grabbing!important;user-select:none}
+.ios .stypv{border-radius:7px;position:relative;padding-right:22px}
+.ios .styname{cursor:text}
+.ios .styedit{position:absolute;top:3px;right:4px;border:0;background:none;color:#d8d7d2;font-size:12px;line-height:1;padding:2px;cursor:pointer;opacity:.55}
+.ios .styrow:hover .styedit,.ios .styedit:focus-visible{opacity:1}
+.ios .styrename{width:100%;border:0;border-radius:4px;padding:2px 4px;font:inherit;font-size:14px;color:#111;background:#fff;outline:2px solid var(--accent)}
+.ios .stybtns .icon-btn{border:0;background:var(--ic);border-radius:7px;height:26px}
+.ios .isec{display:block}
+.ios .isec > summary{list-style:none;cursor:pointer;align-items:center;padding:4px 14px 8px;user-select:none}
+.ios .isec > summary::-webkit-details-marker{display:none}
+.ios .isec > summary .sn{flex:1;display:flex;justify-content:space-between;gap:8px;min-width:0}
+.ios .isec > summary .chev{width:7px;height:7px;border-right:2px solid #A8A8AD;border-bottom:2px solid #A8A8AD;transform:rotate(-45deg);transition:transform .15s;margin-left:8px;flex-shrink:0}
+.ios .isec[open] > summary .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.ios .isec{margin-bottom:8px}
+.ios .isec > summary{background:var(--ic);border-radius:12px;padding:12px 14px;color:inherit;font-size:14px;font-weight:600;letter-spacing:.02em}
+.ios .isec > summary .sn span{font-weight:400;color:var(--ilab);font-size:13px}
+.ios .isec > summary #tFontName{font-size:16px;line-height:1.2;color:inherit;letter-spacing:0}
+.ios .isec[open] > summary{border-radius:12px 12px 0 0}
+.ios .isec[open] > .icard{border-radius:0 0 12px 12px;border-top:1px solid var(--isep);margin-bottom:0}
+#pagesModal{z-index:60}
+#pagesModal.pvw h3,#pagesModal.pvw #pagesMsg{text-align:center}
+/* 書き出し（書き出し先・保存形式・ページの解像度） */
+#gpModal{z-index:58}
+/* 共有リンク：作るときの設定・共有中のリンク */
+#shareOpt,#shareMgr{z-index:58}
+#shareOpt .gpsheet,#shareMgr .gpsheet{max-width:480px;padding:26px 28px 22px}
+#shareMgr .gpsheet{max-width:560px}
+#shareOpt h3,#shareMgr h3{margin:0 0 14px;font-size:17px;font-weight:600}
+#shareOpt .shrow{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+#shareOpt .shrow:first-of-type{border-top:0}
+#shareOpt .shrow > b{font-size:14px;font-weight:600;flex:0 0 6.5em}
+#shareOpt .shrow small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+#shareOpt .shin{display:flex;gap:6px;align-items:center;flex:1 1 auto;justify-content:flex-start;min-width:0}
+#shareOpt input[type=password],#shareOpt input[type=text],#shareOpt input[type=date],#shareOpt input[type=datetime-local],#shareOpt select{height:34px;box-sizing:border-box;font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid #dcd9d3;border-radius:6px;background:#fff;color:#222;min-width:0;outline:none;transition:border-color .15s,box-shadow .15s}
+#shareOpt input:not([type=checkbox]):focus{border-color:#2A8C7F;box-shadow:0 0 0 3px rgba(42,140,127,.14)}
+#shareOpt #shPw{width:100%}
+#shareOpt .sherr{margin:8px 0 0;font-size:12px;color:#B23A3A}
+#shareOpt #shPw::placeholder{color:#aaa49c;font-size:12.5px}
+#shareOpt #shName{width:100%}
+/* Synology の共有画面に合わせた並び：見出しを上に、入力欄は横いっぱい。区切り線なしで、間隔で分ける */
+#shareOpt .shsec{margin-top:20px}
+#shareOpt h3 + .shsec{margin-top:6px}
+#shareOpt .shsec > b{display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+#shareOpt .shsec.shsw{display:flex;align-items:center;justify-content:space-between}
+#shareOpt .shsec.shsw > b{margin:0}
+#shareOpt .shsec.shsw .shin{flex:0 0 auto}
+#shareOpt #shName{width:100%;box-sizing:border-box}
+#shareOpt .shgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
+#shareOpt .shgrid input[type=text],#shareOpt .shgrid input[type=datetime-local]{width:100%;max-width:none;box-sizing:border-box}
+#shareOpt .shgrid input:disabled{background:#f6f5f2;color:#b3aea6;border-color:#ece9e3}
+#shareOpt .shck{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;white-space:nowrap}
+/* Photo Bookリンク設定：見出しの右に公開の切り替え、その下にリンクと印だけのボタン、左下に削除 */
+#shareOpt .shhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}#shareOpt .shhead + .shsec{margin-top:0}#shareOpt .shlead{margin:-8px 0 14px;font-size:12px;color:var(--muted)}#shareOpt .shlead + .shsec{margin-top:0}#shareOpt .shhead h3{margin:0}
+#shareOpt .shlink{display:flex;gap:6px;align-items:center;margin:0}#shareOpt .shlink .shbox{flex:1;min-width:0;margin-top:0;color:var(--muted);font-size:12.5px}
+#shareOpt .icb{flex:0 0 34px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#F1EFEB;color:#5a554e;cursor:pointer;padding:0;text-decoration:none}
+#shareOpt .icb:hover{background:#E7E3DD}#shareOpt .icb svg{width:18px;height:18px}#shareOpt .icb.done{color:#2A8C7F}
+#shareOpt .shdel{margin-right:auto;border:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #E2B4B0;color:#C24A45;font:inherit;font-size:12px;font-weight:500;letter-spacing:.02em;white-space:nowrap;cursor:pointer;padding:6px 12px;transition:background .15s}#shareOpt .shdel:hover{background:#FBEFEE}
+#shareOpt .actions{align-items:center}
+#shareOpt .shck input{appearance:none;-webkit-appearance:none;width:19px;height:19px;margin:0;border:1.5px solid #cfcac2;border-radius:50%;background:#fff;cursor:pointer;flex:0 0 auto;transition:background .15s,border-color .15s}
+#shareOpt .shck input:checked{background:#2A8C7F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:#2A8C7F}
+#shareOpt .shck input:focus-visible{outline:2px solid #8FB0DE;outline-offset:2px}
+#shareOpt .pweye{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;color:var(--muted);white-space:nowrap}
+#shareOpt .actions,#shareMgr .actions{justify-content:center;margin-top:18px}
+#shareOpt .actions .qbtn,#shareMgr .actions .qbtn{flex:0 0 112px}
+#shareMgr .shlist{display:flex;flex-direction:column;gap:8px;max-height:min(60vh,520px);overflow:auto}
+#shareMgr .shitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#shareMgr .shitem.off{opacity:.6}
+#shareMgr .shitem > .tg{flex:0 0 auto}
+#shareMgr .toggle.busy{cursor:progress}
+#shareMgr .shmeta{flex:1 1 auto;min-width:0}
+#shareMgr .shmeta b{display:block;font-size:13.5px;font-weight:600;word-break:break-all;line-height:1.4}
+#shareMgr .shmeta small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+#shareMgr .shbtns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+#shareMgr .shbtns button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+#shareMgr .shbtns button.cp{min-width:7.4em}
+#shareMgr .shbtns a.op{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;color:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+#shareMgr .shbtns a.op:hover{background:#f4f2ee}
+#shareMgr .shbtns button.cp.copied{background:#2A8C7F;border-color:#2A8C7F;color:#fff}
+#shareMgr .shbtns .del{color:#C24A45;border-color:#E9C3C1}
+#shareMgr .shnote{font-size:13px;color:var(--muted);text-align:center;padding:18px 0}
+/* スマホなど狭い画面：上の段に［公開中］と名前、下の段にボタンを横いっぱいに並べる */
+@media (max-width:600px){
+  #shareOpt .gpsheet,#shareMgr .gpsheet{padding:22px 18px 18px}
+  #shareMgr .shitem{flex-wrap:wrap;row-gap:10px}
+  #shareMgr .shmeta{flex:1 1 0}
+  #shareMgr .shbtns{flex:1 1 100%}
+  #shareMgr .shbtns > *{flex:1 1 0;text-align:center;padding:8px 6px}
+  #shareMgr .shbtns button.cp{min-width:0}
+}
+.sharemgr{display:block;width:100%;margin-top:6px;background:none;border:0;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#gpDup{z-index:59}
+#gpDup .gpsheet{max-width:520px;padding:26px 28px 22px}
+#gpDup h3{margin:0;font-size:17px;font-weight:600;text-align:left}
+#gpDup .gpname{margin:6px 0 16px;font-size:17px;font-weight:600;text-align:left;word-break:break-all}
+#gpDup .gpcard{border:1px solid var(--line);border-radius:10px;padding:13px 16px 12px;margin-top:10px;transition:opacity .2s}
+#gpDup .gpcard > b{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+#gpDup .gpcard p{margin:0;font-size:13px;line-height:1.75}
+#gpDup .gpcard[hidden]{display:none}
+#gpDup:focus{outline:none}
+#gpDup .gprow{display:flex;justify-content:flex-end;margin-top:10px}
+#gpDup .gprow .qbtn{flex:0 0 132px}
+#gpDup textarea{width:100%;box-sizing:border-box;resize:none;line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;color:#111;background:#fff}
+#gpDup textarea[readonly]{background:#f6f5f2;color:#666}
+#gpDup .actions{justify-content:center;margin-top:16px}
+#gpDup .actions .qbtn{flex:0 0 120px}
+#gpDup .qbtn:disabled{opacity:.45;cursor:default;filter:none}
+#gpModal .gpsheet{max-width:440px;padding:26px 28px 22px}
+#gpModal h3{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;text-align:center}
+#gpModal .gpdest{display:flex;flex-direction:column;gap:6px}
+#gpModal .gpdest .gphd{font-size:14px;font-weight:600}
+#gpModal .gpdest label{display:flex;align-items:center;gap:10px;padding:6px 2px;cursor:pointer;font-size:14px}
+#gpModal .gpdest input{accent-color:#2A8C7F;margin:0}
+#gpModal .gpalbum{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:13px;color:var(--muted)}
+#gpModal .gpalbum[hidden]{display:none}
+#gpModal .gpdest[hidden]{display:none}
+#gpModal .gpdest:not([hidden]) ~ .exrows{margin-top:14px}
+#gpModal .exrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#gpModal .exrow > label{font-weight:600;white-space:nowrap}
+#gpModal .exrow select{flex:none;width:62%;min-width:0}
+#gpModal .exrow select:disabled{opacity:.55}
+#gpModal .exrow[hidden]{display:none}
+#gpModal .gpalbum.exoff{opacity:.45}
+#gpModal .gpalbum.exoff textarea{cursor:default}
+#gpModal .exrow.exdis{color:var(--muted)}
+#gpModal .exrow.exdis .toggle{opacity:.5;cursor:default}
+#gpModal .exrow > span{font-weight:600;white-space:nowrap}
+#gpModal .exrow > span small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--muted)}
+#gpModal .gpalbum textarea{resize:none;line-height:1.6;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;color:#111;background:#fff}
+#gpModal .actions{justify-content:center;gap:14px;margin-top:20px}
+#gpModal .qbtn{flex:0 1 128px}
+/* 編集を中断するときの4つのボタン：丸い塗りのボタン（戻る＝白、保存せず終了＝赤、一時保存＝うすいアクセント色、BOOK保存＝アクセント色） */
+.qbtn{border:0 !important;border-radius:8px !important;padding:8px 8px !important;font:inherit;font-size:13.5px !important;font-weight:500 !important;letter-spacing:.02em;white-space:nowrap;cursor:pointer;box-shadow:none;transition:filter .15s,transform .1s}
+.qbtn:hover{filter:brightness(1.05)}.qbtn:active{transform:translateY(1px)}
+.qbtn.keep{background:#fff !important;color:#5a554e !important;box-shadow:inset 0 0 0 1px var(--line) !important}
+.qbtn.keep:hover{background:#f4f2ee !important}
+.qbtn.drop{background:#E05A55 !important;color:#fff !important}
+.qbtn.save{background:#2A8C7F !important;color:#fff !important}
+.qbtn.tmp{background:#E3F0EE !important;color:#22756A !important}
+.qbtn.tmp:hover{background:#D6EAE6 !important;filter:none}
+/* どの窓も、戻る・進むのボタンは同じ大きさの丸いボタン（「共有リンクを作る」と同じ形） */
+#pagesModal:not(.qdlg) .actions{justify-content:center;gap:12px;margin-top:20px}
+#pagesModal:not(.qdlg) .qbtn{flex:0 0 112px;padding:8px 12px !important}
+#saveNo,#driveClose,#locArcClose,#bookDelCancel{flex:0 0 112px;padding:8px 12px !important}
+#gBusy .gbcancel.qbtn{display:block;width:96px;margin:16px auto 0;padding:6px 10px !important;font-size:13px !important}
+/* その確認の窓：真ん中ぞろえで、まわりにゆとり */
+#pagesModal.qdlg .sheet{max-width:600px !important;padding:28px 34px 26px;text-align:center}
+#pagesModal.qdlg h3{margin:0;font-size:15px;font-weight:500}
+#pagesModal.qdlg #pagesMsg{margin:20px 0 26px !important}
+#pagesModal.qdlg .actions{justify-content:center;gap:12px;margin:0}
+/* スマホなど狭い画面：4つのボタンは2つずつ2段に */
+@media (max-width:520px){ #pagesModal.qdlg .actions{flex-wrap:wrap;gap:10px} #pagesModal.qdlg .actions .qbtn{flex:1 1 calc(50% - 5px) !important;padding:10px 8px !important} }
+#pagesModal.qdlg .qbtn{flex:0 1 128px !important;padding:8px 12px !important}
+@media (max-width:480px){#pagesModal.qdlg .sheet{padding:24px 18px 20px}#pagesModal.qdlg .actions{gap:8px}#pagesModal.qdlg .qbtn{flex:1 1 0 !important;padding:10px 4px !important;font-size:13.5px !important}}
+.stopen{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #E8B4A2;background:#FFF6F2;color:#B4573A;font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 16px 6px 13px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.stopen svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.stopen:hover{border-color:#B4573A;background:#FFEDE5;transform:translateY(-1px)}
+.stopen,.stkeep{white-space:nowrap}
+.strhead b{white-space:nowrap}.strhead{flex-wrap:wrap}
+@media(max-width:560px){#startModal .stfoot{flex-wrap:wrap}#startModal .stnote{flex:1 1 100%;margin-right:0}#startModal .stopen,#startModal .stkeep{flex:1 1 0;justify-content:center;padding-left:10px;padding-right:10px}}
+#startModal.dropping .startsheet{outline:3px dashed var(--accent);outline-offset:-10px}
+.modeline{flex:1 1 auto!important;column-gap:5px!important}
+.modeline .mctl{gap:4px}
+.workbtns{display:flex;gap:4px;margin-left:auto;flex:1 1 0;min-width:330px;justify-content:flex-end}
+.workbtns .wfile{flex:0 1 auto;min-width:60px;overflow:hidden}
+.workbtns .wfile .wfn{min-width:0;overflow:hidden}
+.workbtns .wfile .wfn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workbtns .wbtn{flex:none}
+.wbtn{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 8px 0 6px;font:inherit;font-size:12px;letter-spacing:-.01em;font-weight:600;color:#6b5a4f;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.06);border-radius:10px;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s,background .15s}
+.wfile{align-self:center;display:inline-flex;align-items:center;gap:5px;max-width:230px;font-size:12px;font-weight:600;color:#6b5a4f;margin-right:4px;min-width:0}
+/* パソコン：BOOKの名前は省略せずに全部出す */
+@media (pointer:fine) and (min-width:901px){
+  .wfile{max-width:none}
+  .workbtns .wfile{flex:0 0 auto}
+  .workbtns .wfile .wfn,.workbtns .wfile .wfn b{overflow:visible;text-overflow:clip}
+}
+.gconn{max-width:240px}
+.gconn:not(.off) img.glogo{margin:0 2px}
+@media (max-width:1800px){ #pages,#outH{max-width:210px} #size{max-width:170px} }
+.gconn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gconn svg{fill:none!important;stroke:currentColor;stroke-width:1.5}
+.gconn.off{color:#9a8a80}
+.gconn em{font-style:normal;color:var(--accent);font-weight:700;margin-left:4px}
+.savename{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.savename input{font:inherit;font-size:15px;font-weight:500;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#111;color-scheme:light}
+.savename input:focus{outline:none;border-color:var(--accent)}
+.driveacct{margin:-4px 0 12px;font-size:12.5px;color:var(--muted)}
+.drivelist{flex-wrap:wrap;max-height:60vh;overflow-y:auto}
+.wfile svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;opacity:.75}
+.wfile b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.wfn small em{font-style:normal;color:#C8553D;font-weight:700}
+#workOver.chg{background:#C8553D;border-color:#C8553D;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#workOver.chg svg{stroke:currentColor}
+#workOver.chg:hover{filter:brightness(1.06)}
+.wfn{display:flex;flex-direction:column;min-width:0}
+.wfn small{font-size:10px;font-weight:500;color:#9a8a80;line-height:1.2;white-space:nowrap}
+.wautotime{align-self:center;font-size:11px;color:#9a8a80;white-space:nowrap;margin-right:2px}
+.savedsheet{max-width:420px;text-align:center;padding:30px 28px 24px}
+.savedtitle{margin:0 0 6px;font-size:15px;font-weight:700}
+.savedinfo{margin:0 0 18px;font-size:13px;color:var(--muted);line-height:1.7;word-break:break-all}
+.savedauto{font-size:13px;color:var(--muted);margin:0 0 20px;line-height:1.7}
+.savedauto input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+#savedOk{display:block;margin:0 auto;width:180px;height:42px;border-radius:8px;font-size:15px}
+.wauto{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px 0 7px;font-size:12px;font-weight:600;color:#6b5a4f;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.06);border-radius:10px;cursor:pointer;white-space:nowrap}
+.wauto input{accent-color:var(--accent);margin:0}
+.wauto small{font-weight:500;color:#9a8a80;font-size:11px}
+.wauto small:empty{display:none}
+.saveas{margin-right:auto;white-space:nowrap;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.saveas:hover{color:var(--accent)}
+/* Google ドライブとのやりとり中 */
+#gBusy,#clgBusy{z-index:60}
+#clgBusy .sheet{max-width:340px;text-align:center;padding:22px 22px 18px;gap:0}
+#clgBusy h3{margin:0;font-size:15px}
+#clgBusy .gbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:16px 0 10px;position:relative}
+#clgBusy .gbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);border-radius:2px;transition:width .35s}
+#clgBusy .gbar.wait i{width:30%;animation:gwait 1.2s ease-in-out infinite}
+#clgBusy p{margin:0;font-size:13px;color:var(--ink)}
+#clgBusy .gbcancel{margin-top:14px}
+#clgBusy .gbcancel[hidden]{display:none}
+#clgBusy small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+#gBusy .sheet{max-width:340px;text-align:center;padding:22px 22px 18px;gap:0}
+#gBusy h3{margin:0;font-size:15px}
+#gBusy .gbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:16px 0 10px;position:relative}
+#gBusy .gbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);border-radius:2px;transition:width .35s}
+#gBusy .gbar.wait i{width:30%;animation:gwait 1.2s ease-in-out infinite}
+@keyframes gwait{0%{left:-30%}100%{left:100%}}
+#gBusy p{margin:0;font-size:13px;color:var(--ink)}
+#gBusy small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+#gBusy .gbimg{height:150px;margin:16px 0 0;display:flex;align-items:center;justify-content:center}
+#gBusy .gbimg[hidden]{display:none}
+#gBusy .gbimg img{max-width:100%;max-height:150px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:scale(.985);transition:opacity .35s ease,transform .35s ease}
+#gBusy .gbimg img.in{opacity:1;transform:none}
+.wbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wbtn:hover,.wbtn:focus-visible{color:var(--accent);border-color:var(--accent);background:#fff;outline:none}
+.slot.lost{outline:2px dashed #D9A21B;outline-offset:-4px;color:#B07D0A}
+.savekinds{display:grid;gap:8px}
+.savekind{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.savekind:has(input:checked){border-color:var(--accent);background:rgba(232,131,107,.07)}
+.savekind input{margin-top:3px;accent-color:var(--accent)}
+.savekind b{display:block;font-size:14px}
+.savekind small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px}
+.savekind>span{flex:1;min-width:0}
+.sktop{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.sktop b{display:inline!important}
+.skrec{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:#2E9C8F;border-radius:99px;padding:1px 8px}
+.sksize{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.savekind .pc{display:flex;gap:6px;align-items:baseline;margin-top:3px}
+.savekind .pc i{font-style:normal;font-size:11px;font-weight:700;width:14px;flex:none;text-align:center}
+.savekind .pro{color:#2E9C8F}.savekind .con{color:#C98A12}
+#saveModal .actions button{flex:0 0 auto;width:90px;min-width:90px;height:38px;padding:0;font-size:14px;border-radius:12px}
+.savesize{margin:0 0 4px;padding:2px 2px 0;font-size:12.5px;font-weight:500;color:var(--muted)}
+.savemeta{margin:10px 2px 0;font-size:12px;color:var(--muted)}
+.saveauto{display:flex;gap:8px;align-items:center;margin:8px 2px 0;font-size:12.5px;cursor:pointer}
+.saveauto input{accent-color:var(--accent)}
+.savetoast{position:fixed;left:18px;bottom:18px;z-index:80;background:#2a2b2e;color:#fff;font-size:13px;padding:9px 14px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.savetoast.on{opacity:1;transform:none}
+/* お知らせ：画面の下中央に重ねて浮かせ、数秒で消える（押せばすぐ消える）。失敗のときだけ左に赤い印 */
+.ntoast{position:fixed;left:50%;width:max-content;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:120;max-width:min(92vw,520px);box-sizing:border-box;background:#2a2b2e;color:#fff;font-size:13px;line-height:1.6;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translate(-50%,8px);transition:opacity .35s,transform .35s;cursor:pointer}
+.ntoast.on{opacity:1;transform:translate(-50%,0)}
+.ntoast.row{bottom:auto;transform:translate(0,-50%) translateY(6px);font-size:12.5px;line-height:1.5;padding:7px 14px}.ntoast.row.on{transform:translate(0,-50%)}.ntoast.row.err{padding-left:28px}.ntoast.row.err::before{top:calc(50% - 4px);left:13px}
+.ntoast.below{bottom:auto;width:max-content;max-width:calc(100vw - 24px);transform:translate(-50%,-6px)}.ntoast.below.on{transform:translate(-50%,0)}
+.ntoast.err{padding-left:30px}.ntoast.err::before{content:"";position:absolute;left:14px;top:17px;width:8px;height:8px;border-radius:50%;background:#E5655B}
+.ntoast .glogo{vertical-align:-2px}
+#status{display:none !important}
+.strecent{margin-top:18px}
+.strhead{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}
+.glogo{width:16px;height:16px;object-fit:contain;flex:none;vertical-align:-3px}
+svg.glogo.pcl{fill:none;stroke:#5a5650;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+img.glogo.gpl,img.glogo.gdl{width:1.15em;height:1.15em;margin-right:.3em;vertical-align:-.2em}
+#pagesModal:not(.qdlg) .qbtn.shcpall{flex:0 0 auto;min-width:112px;padding:8px 16px !important}
+#pagesYes.copied{background:#2A8C7F !important;border-color:#2A8C7F !important;color:#fff !important}
+#pagesYes img.glogo.gpl{width:1.1em;height:1.1em;padding:2px;margin-right:.4em;background:#fff;border-radius:50%;vertical-align:-.3em}
+.ghead{display:inline-flex;align-items:center;gap:6px}
+.glink{color:inherit;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;display:inline-flex;align-items:center;gap:3px}
+.glink:hover{color:var(--accent);text-decoration-color:currentColor}
+.glink svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#stDriveList .strcard,#stRecentList .strcard{flex-basis:var(--cw,150px)}
+.strcard[hidden]{display:none !important}
+.gcar{position:relative}
+.gcar #stDriveList{scrollbar-width:none;padding-right:52px;scroll-padding-left:2px}
+.gcar #stDriveList::-webkit-scrollbar{display:none}
+.strmore.carL,.strmore.carR{position:absolute;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.strmore.carR{right:0}.strmore.carL{left:-6px}
+.strmore{flex:none;align-self:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;background:var(--panel);font:inherit;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:border-color .15s,color .15s,transform .15s}
+.strmore span{font-size:24px;line-height:1;margin:-3px 0 0 2px}
+.strmore:hover{border-color:var(--accent);color:var(--accent);transform:translateX(2px)}
+#bookDelModal{z-index:55}
+.bdname{margin:-4px 0 4px;font-size:13px;color:var(--muted);word-break:break-all}
+.bdopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.bdopt b{font-size:14px}.bdopt small{font-size:12px;line-height:1.7;color:var(--muted)}
+.bdopt:hover{border-color:var(--accent)}
+/* 選択肢つきの確認（同じ名前のBOOKがあるときなど） */
+#pagesModal .apname{display:block;margin:2px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;color:var(--ink);word-break:break-all}
+#pagesModal .apick{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#pagesModal .apopt{width:100%;margin:0;padding:13px 92px 13px 15px;font-size:14px}
+#pagesModal .apopt b{font-size:15px}
+#pagesModal .apopt small{font-size:12.5px;word-break:break-all}
+
+.bdopt.danger b{color:#B23A3A}.bdopt.danger:hover{border-color:#B23A3A;background:rgba(178,58,58,.04)}
+.drivehid{margin:-4px 0 0}.drivehid .saveas{margin:0}
+.strhid{opacity:.6}.strhid:hover{opacity:1}
+.gmine{margin-left:6px;color:var(--muted);flex:none}
+.gquota{order:9;margin-left:2px;padding-left:12px;border-left:1px solid var(--line);flex:none;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.gquota small{font-size:11px}
+.gqbar{position:relative;display:inline-block;width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.gqbar i{position:absolute;inset:0 auto 0 0;background:#2E9C8F;border-radius:2px}
+.gqbar.full i{background:#C0392B}
+.howopt{display:block;margin-top:4px}.howopt em{font-style:normal;font-weight:700;margin-right:8px}
+.howopt em::before{content:'・'}
+.howopt.howall{margin-top:2px}
+#stDrive .strhead{flex-wrap:nowrap;align-items:center;min-width:0;gap:8px}
+#stDrive .gswitch{order:10;margin-left:auto;padding-left:12px;flex:none}
+@media(max-width:700px){#stDrive .strhead{flex-wrap:wrap}#stDrive .strhead small{white-space:normal}#stDrive .strhead .gwhere{white-space:normal}.gquota{margin-left:0;padding-left:0}}
+#stDrive .strhead small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+#stDrive .strhead .gwhere{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workOpen{display:none !important}   /* BOOKは最初の画面から開く（上のバーを1行に保つ） */
+/* アーカイブ：「前回の設定のまま始める」と同じ形のボタン */
+.ghidlink{font-size:9.5px !important;padding:6.3px 12.6px !important}
+.ghidlink[hidden]{display:none}
+#driveShowHid.hidbtn{font-size:12px;padding:6px 14px}
+.savelead{margin:-4px 0 10px;font-size:12.5px;color:var(--muted)}
+.savedest{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
+.sdopt b{display:flex;align-items:center;gap:7px}
+.sdopt b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;flex:none}
+.sdopt .sdnow{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px}
+.sdopt:focus-visible{outline:none;border-color:var(--accent)}
+.sdopt{position:relative;padding-right:92px}
+.sdopt .sdgo{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:66px;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;text-align:center;box-shadow:none;transition:filter .15s}
+.sdopt:hover .sdgo,.sdopt:focus-visible .sdgo{filter:brightness(1.08)}
+.sdopt:active .sdgo{filter:brightness(.92)}
+/* Google ドライブの見出し（最初の画面）：1行目 名前・フォルダを開く・アカウント／2行目 容量 */
+#stDrive{container-type:inline-size}
+#stDrive .gbar{display:flex;align-items:center;flex-wrap:nowrap;gap:8px 12px;margin:0 2px 12px;min-width:0}
+#stDrive .gbrow{display:contents}
+#stDrive .gbrow .ghead{order:1;font-size:15px;white-space:nowrap;flex:none}
+#stDrive .gacct{order:2;position:relative;min-width:0;display:inline-flex}
+#stDrive .gacmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:240px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#stDrive .gbrow2{order:3;margin:0 2px;display:flex;flex-direction:row;align-items:center;gap:6px;font-size:11.5px;line-height:1.35;color:var(--muted);white-space:nowrap}
+#stDrive .gbrow2:not(:has(:not([hidden]))){display:none}
+#stDrive .gbrow2 .gquota{order:0;margin:0;padding:0;border:0;gap:7px;font-size:11.5px}
+#stDrive .gbrow2 .gquota:not([hidden])+.gmine::before{content:"・";margin-right:2px}
+#stDrive .gbrow2 .gqbar{width:64px;height:5px}
+#stDrive .gbrow2 .gmine{margin:0;font-size:11.5px}
+#stDrive .gbfold{order:4;display:inline-flex;flex:none}
+#stDrive .gpill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s}
+#stDrive .gpill:hover{border-color:var(--accent);color:var(--accent)}
+#stDrive .gpill svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stDrive .gpill .gfi{width:15px;height:15px}
+#stDrive .gacbtn{max-width:100%;padding-left:4px}
+#stDrive .gacbtn .gem{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#stDrive .gav{width:22px;height:22px;border-radius:50%;overflow:hidden;background:#B5462E;color:#fff;font-style:normal;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#stDrive .gav.img{background:none}#stDrive .gav img{width:100%;height:100%;object-fit:cover;display:block}
+#stDrive .gchev{width:12px!important;height:12px!important}
+#stDrive .gacinfo{margin:4px 8px 6px;font-size:11.5px;line-height:1.6;color:var(--muted);word-break:break-all}
+#stDrive .gacmenu.up{top:auto;bottom:calc(100% + 6px)}   /* 下に入りきらないときは、上に開く */
+#stDrive .gacmenu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+#stDrive .gacmenu button:hover{background:var(--bg);color:var(--accent)}
+#stDrive .gacmenu .goff{border-top:1px solid var(--line);border-radius:0 0 7px 7px;margin-top:2px}
+#stDrive .gacmenu svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@container (max-width:820px){
+  #stDrive .gbar{flex-wrap:wrap}
+  #stDrive .gbrow2,#stDrive .gbrow2 .gquota,#stDrive .gbrow2 .gmine{font-size:11px}
+  #stDrive .gbrow2 .gqbar{width:32px}
+  #stDrive .gbar{gap:7px}
+  #stDrive .gbrow2{gap:4px}
+  #stDrive .gbrow2 .gquota{gap:5px}
+  #stDrive .gbrow2 .gquota:not([hidden])+.gmine::before{margin-right:0}
+  #stDrive .gbrow .ghead{font-size:14px}
+  #stDrive .gpill{padding:0 10px;font-size:12px}
+  #stDrive .gacbtn{padding-left:4px}
+}
+@container (max-width:460px){
+  #stDrive .gbar{gap:8px 6px}
+  #stDrive .gbrow .ghead{font-size:14px;gap:5px}
+  #stDrive .gpill{padding:0 9px;font-size:12px;gap:4px;height:28px}
+  #stDrive .gpill .gfi{width:13px;height:13px}
+  #stDrive .gacct{margin-left:auto;flex:none}
+  #stDrive .gacmenu{left:auto;right:0}
+  #stDrive .gacbtn{padding:0 7px 0 4px;gap:4px}
+  #stDrive .gacbtn .gem{display:none}
+  #stDrive .gbar::after{content:"";order:3;flex-basis:100%;height:0}
+  #stDrive .gbfold{order:5;margin-left:0}
+  #stDrive .gbrow2{order:4;flex:0 1 auto;min-width:0;flex-wrap:wrap;margin:0;font-size:11px}
+  #stDrive .gbrow2 .gquota,#stDrive .gbrow2 .gmine{font-size:11px}
+  #stDrive .gbrow2 .gqbar{width:40px}
+}
+
+/* BOOKの扱いを選ぶ画面：読みやすく */
+#bookDelModal .bdname{margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;color:var(--ink)}
+#bookDelModal .bdopt{width:100%;margin:0;padding:13px 128px 13px 15px}
+#bookDelModal .sdopt .sdgo{min-width:100px;text-align:center}   /* ［アーカイブ］［削除］を同じ幅に */
+#bookDelModal .bdopt b{font-size:15px}
+#bookDelModal .bdopt small{font-size:12.5px;line-height:1.65}
+.sdopt .sdgo.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.sdopt:hover .sdgo.sub{border-color:var(--accent);color:var(--accent);filter:none}
+.sdopt .sdgo.del{background:#C8473A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bdopt.danger b{color:#FF8A7A}}
+:root[data-theme="dark"] .bdopt.danger b{color:#FF8A7A}
+/* Google ドライブの見出し：狭いときは2行に（1行目 名前・保存先／2行目 容量・切り替え） */
+@media (max-width:1100px){
+  #stDrive .strhead{flex-wrap:wrap;row-gap:6px}
+  #stDrive .strhead::after{content:"";order:8;flex-basis:100%;height:0}
+  #stDrive .strhead small{flex:1 1 0}
+  #stDrive .gquota{margin-left:0;padding-left:0;border-left:0}
+}
+@media (max-width:600px){#stDrive .strhead small{flex-basis:100%;white-space:normal}#stDrive .strhead .gwhere{white-space:normal}}
+
+.spread canvas,.spread .slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ghost.touch{width:112px;transform:translate(-50%,calc(-100% - 34px));box-shadow:0 12px 30px rgba(0,0,0,.38)}   /* 指で隠れないように、少し大きくして指の上に出す */
+.srcveil{position:absolute;z-index:3;background:rgba(255,255,255,.62);pointer-events:none;border-radius:1px}
+.ilaymulti{margin-left:auto;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.ilaymulti.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* iPad・スマホ：上の設定の行を1行に。設定は横にスワイプ、保存のボタンは右に固定 */
+@media (pointer:coarse){
+  header:has(#modeLine){flex-wrap:nowrap !important;align-items:center}
+  /* 縦をできるだけ詰める：上のバーと、一覧・見開き・プレビューの行 */
+  header:has(#modeLine){padding-top:5px !important;padding-bottom:5px !important}
+  #modeLine{padding:0 !important}
+  #setBtn.setbtn{padding:5px 12px 5px 10px;font-size:12.5px}
+  #modeLine .wbtn{height:28px}
+  .dropbar{padding-top:3px !important;padding-bottom:3px !important}
+  .viewrow .vseg button{padding-top:4px;padding-bottom:4px}
+  .wrap:has(#modeLine){padding-inline:12px}
+  body.sidedrawer .grid{padding-right:22px}
+  #modeLine{flex:1 1 auto !important;min-width:0;flex-wrap:nowrap !important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+  #modeLine::-webkit-scrollbar{display:none}
+  #modeLine > *{flex:none}
+  #modeLine .workbtns{position:sticky;right:0;z-index:2;flex:none !important;min-width:0 !important;margin-left:auto;padding-left:16px;background:linear-gradient(to right,rgba(234,236,250,0),rgba(234,236,250,.96) 14px)}
+  #modeLine .workbtns .wfile{max-width:170px}
+}
+@media (pointer:coarse) and (max-width:600px){
+  #gConn span{font-size:0}
+  header:has(#modeLine) .closeed{font-size:0}
+  header:has(#modeLine) .closeed::before{content:'× 閉じる';font-size:12px}
+  #gConn span::after{content:'つなぐ';font-size:12px}
+  #modeLine .workbtns{padding-left:8px;background:none}
+  #modeLine{overflow:hidden}
+  #modeLine > #setBtn{flex:0 1 auto;min-width:0}
+  #setBtn .setsum{overflow:hidden;text-overflow:ellipsis}
+}
+@media (pointer:coarse) and (max-width:600px){
+  #modeLine .workbtns .wfile{max-width:110px}
+  #modeLine .workbtns .wfile small{display:none}
+}
+/* iPad 縦：BOOK名と保存時間を横と同じように出す（幅が足りないぶん、文字を少し小さく） */
+@media (pointer:coarse) and (min-width:601px) and (max-width:900px){
+  #modeLine .workbtns .wfile{max-width:170px;font-size:11px}
+  #modeLine .workbtns .wfile small{font-size:10px}
+}
+.wfile.wclick{cursor:pointer;border-radius:10px;padding:1px 8px 1px 6px;margin:0 -2px;background:rgba(255,255,255,.55);transition:background .15s}
+.wfile.wclick:hover{background:rgba(255,255,255,.9)}
+.wfile.woff img.glogo{filter:grayscale(1);opacity:.5}
+/* パソコンのBOOKファイルを開いているとき：ドライブのBOOKと同じ形のまとまりに、パソコンの絵 */
+.wfile.wpc{border-radius:10px;padding:1px 8px 1px 6px;margin:0 -2px 0 4px;background:rgba(255,255,255,.55)}
+.wfile svg.wpcico{width:16px;height:16px;opacity:.85;stroke-width:1.4}
+.wfile .wre{color:var(--accent);font-style:normal;font-weight:700}
+.setbtn{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid rgba(0,0,0,.08);border-radius:999px;background:rgba(255,255,255,.75);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:3px 14px 3px 11px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setbtn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.setbtn .setsum{overflow:hidden;text-overflow:ellipsis}
+.setsheet{position:fixed;inset:0;z-index:45;background:rgba(20,20,22,.28);display:flex;align-items:flex-start;justify-content:flex-start;padding:calc(var(--hdrH,60px) + 6px) 14px 14px}
+.setsheet[hidden]{display:none}
+.selpop{position:fixed;z-index:47;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:4px}
+.selpop[hidden]{display:none}
+.selpop button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;line-height:1.35;padding:10px 12px 10px 30px;border-radius:8px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.selpop button:active{background:rgba(127,127,127,.14)}
+.selpop button.on{color:var(--accent);font-weight:700}
+.selpop button.on::before{content:'';position:absolute;left:11px;top:50%;width:9px;height:5px;margin-top:-4px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+select.selopen{border-color:var(--accent) !important;box-shadow:0 0 0 1px var(--accent)}
+
+/* スマホ・タブレット：右のメニューはしまっておき、右端の「メニュー」から写真の上に重ねて出す */
+body.sidedrawer .grid{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:none !important;padding-right:26px}
+body.sidedrawer .grid>main{grid-column:1 !important;grid-row:auto !important}
+body.sidedrawer .brand{display:none !important}
+body.sidedrawer .grid>aside{position:fixed !important;z-index:35;right:10px;top:calc(var(--hdrH,0px) + 8px) !important;margin:0 !important;width:236px !important;max-height:calc(100dvh - var(--hdrH,0px) - 20px) !important;overflow-y:auto !important;overflow-x:hidden;overscroll-behavior:contain;box-shadow:0 12px 40px rgba(30,25,20,.22) !important;transform:translateX(8px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s,visibility 0s .22s}
+body.sidedrawer.sideopen .grid>aside{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+body.sidedrawer .sidein{width:auto !important}
+.sidehd{display:none}
+body.sidedrawer .sidehd{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 -8px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.sidehd button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.sidehd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sidetab{position:fixed;z-index:29;right:0;top:calc(var(--hdrH,0px) + 14px);display:flex;flex-direction:row;align-items:center;gap:6px;padding:12px 5px 12px 7px;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;font-weight:700;letter-spacing:.2em;writing-mode:vertical-rl;box-shadow:-2px 2px 10px rgba(30,25,20,.12);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sidetab svg{width:14px;height:14px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;writing-mode:horizontal-tb}
+.sidetab[hidden]{display:none}
+/* 「≡ メニュー」：［一覧｜見開き｜プレビュー］と同じ行の右端に、同じ見た目で置く（写真の右に余白を取らない） */
+.dropbar .viewrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px}
+.dropbar .viewrow .vseg{grid-column:2}
+.dropbar .viewrow .sidetab{grid-column:3;justify-self:end;position:static;writing-mode:horizontal-tb;letter-spacing:0;font-size:12px;font-weight:400;gap:4px;padding:5px 12px 5px 8px;border:1px solid rgba(0,0,0,.08);border-radius:999px !important;background:var(--panel);box-shadow:0 2px 10px rgba(80,60,40,.10);white-space:nowrap}
+.dropbar .viewrow .sidetab svg{stroke:currentColor;stroke-width:1.6}
+body.sidedrawer .grid{padding-right:0 !important}
+.dropbar .viewrow .sidetab{margin-right:-15px}
+@media (pointer:coarse),(max-width:900px){.dropbar .viewrow .sidetab{padding-top:4px;padding-bottom:4px}}
+.sidescrim{position:fixed;inset:0;z-index:34;background:rgba(20,20,22,.12)}
+/* パソコン：表示の切り替えとメニューを上の色のバーの中に（下の段はなくす） */
+body.hdrnav .dropbar{display:none !important}
+body.hdrnav .grid{margin-top:12px}   /* 下の段がなくなった分、色のバーと見開きのあいだに少しすき間 */
+body.hdrnav #modeLine{flex-wrap:nowrap !important}
+body.hdrnav #modeLine > .vseg{flex:none;margin:0 auto;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+body.hdrnav #modeLine > .workbtns{flex:0 1 auto;margin-left:0;min-width:0}
+body.hdrnav #modeLine > .sidetab{position:static;flex:none;align-self:center;writing-mode:horizontal-tb;letter-spacing:0;font-size:12px;font-weight:400;gap:4px;padding:5px 12px 5px 8px;margin-left:6px;border:1px solid rgba(0,0,0,.08);border-radius:999px !important;background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.05);white-space:nowrap}
+body.hdrnav #modeLine > .sidetab svg{stroke:currentColor;stroke-width:1.6}
+/* 「≡ メニュー」：どの本でも同じ墨色の塗り（上の色のバーの上で、ひと目で分かるように） */
+.sidetab,.dropbar .viewrow .sidetab,body.hdrnav #modeLine > .sidetab{background:#2A2B2E !important;color:#fff !important;border-color:#2A2B2E !important;font-weight:600 !important}
+.sidetab:hover{background:#3C3D41 !important;border-color:#3C3D41 !important}
+.sidetab svg{stroke:#fff !important}
+:root[data-theme="dark"] .sidetab,:root[data-theme="dark"] .dropbar .viewrow .sidetab,:root[data-theme="dark"] body.hdrnav #modeLine > .sidetab{background:#E8E6E1 !important;color:#2A2B2E !important;border-color:#E8E6E1 !important}
+:root[data-theme="dark"] .sidetab svg{stroke:#2A2B2E !important}
+/* 上の段の設定ボタン（写真集・Photoback・48P・JPG）も、メニューと同じ墨色の塗り */
+.setbtn{background:#2A2B2E !important;color:#fff !important;border-color:#2A2B2E !important}
+.setbtn:hover{background:#3C3D41 !important;border-color:#3C3D41 !important}
+:root[data-theme="dark"] .setbtn{background:#E8E6E1 !important;color:#2A2B2E !important;border-color:#E8E6E1 !important}
+.sidescrim[hidden]{display:none}
+
+.setsh-in{width:min(560px,100%);max-height:calc(100vh - var(--hdrH,60px) - 30px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:14px 18px 16px}
+.setsh-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.setsh-hd b{font-size:15px}
+.setsh-ok{border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:13px;border-radius:999px;padding:7px 18px;cursor:pointer}
+.setsh-body .mctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.setsh-body .mctl:last-child{border-bottom:0}
+.setsh-body .mctl > span,.setsh-body .mctl > label{font-weight:700;white-space:nowrap}
+.setsh-body .mctl select{flex:none;width:62% !important;max-width:62% !important;min-width:0;font-size:14px;padding:7px 10px}
+.setsh-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.gswitch{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;margin-left:10px;white-space:nowrap}
+.gswitch:hover{color:var(--accent)}
+.ginvite{flex:1 1 100%;min-width:0;border:1.5px solid #E8B4A2;background:#FFF9F6;border-radius:8px;padding:18px 24px;display:flex;align-items:center;gap:16px 32px;flex-wrap:wrap}
+#stDriveList:has(.ginvite),.gcar #stDriveList:has(.ginvite){padding:0 0 8px;overflow:visible}
+.ginvite .gbtns .stopen{padding-left:22px;padding-right:22px}
+.ginvite p{margin:0;flex:1 1 300px;font-size:12.5px;line-height:1.8;color:var(--ink)}
+.ginvite p b{display:block;font-size:14px;margin-bottom:2px}
+.ginvite p small{color:var(--muted);font-size:11.5px}
+.ginvite .gsafe{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 11px;border-radius:8px;background:rgba(46,156,143,.09);color:#24685F;font-size:11.5px;line-height:1.7}
+.ginvite .gsafe b{display:inline;font-size:inherit;margin:0}
+.ginvite .gsafe svg{width:15px;height:15px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ginvite .gbtns{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.ginvite .gbtns .stopen{justify-content:center}
+.gskip{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px}
+.gskip:hover{color:var(--ink)}
+@media(max-width:560px){.ginvite .gbtns{width:100%}}
+.greconn{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.greconn p{flex:1 1 240px;margin:0;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.greconn .stopen{flex:none}
+#stDrive .gbar:not(:has(.gbfold *))::after{display:none}
+#stDrive .gbfold:empty{display:none}
+.gquiet{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gquiet small{font-size:11.5px;color:var(--muted)}
+.strhead b{font-size:15px}.strhead small{font-size:12px;color:var(--muted)}
+.strmeta .strfname{line-height:1.4;overflow:hidden;margin-top:1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-all;white-space:normal}   /* 長い名前も2行まで見せる（全部はマウスを乗せると出る） */
+.strmeta{flex:1}
+.strmeta .strfile{color:#C98A12;font-weight:600}.strmeta .strfile.ok{color:#2E9C8F}
+.strmeta .strsrc{display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-2px;flex:none}
+.strmeta svg.strsrc{fill:none;stroke:#6B6B6B;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.strkind{padding:4px 10px 3px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strmeta .strfname{font-weight:700;color:var(--ink) !important;font-size:12px !important}
+.strmeta .strlive{display:flex;align-items:center;gap:5px;color:#2A8C7F;font-weight:600}   /* 共有リンクを公開中のBOOK */
+.strmeta .strlive::before{content:"";width:7px;height:7px;border-radius:50%;background:#E8862E;flex:none}
+.strdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.strnote{margin:2px 2px 0;font-size:11.5px;line-height:1.7;color:var(--muted)}
+.strlist{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.strlist .strcard{-webkit-user-select:none;user-select:none}   /* 掴んでスライドしたときに文字が選ばれないように */
+.strlist.strdrag{scroll-snap-type:none;cursor:grabbing}
+.strlist.strdrag *{cursor:grabbing !important}
+.strcard{--c:#E8836B;--t:#FFF1EC;position:relative;flex:0 0 150px;scroll-snap-align:start;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s,transform .15s}
+.strcard.c2{--c:#2E9C8F;--t:#E6F5F2}.strcard.c3{--c:#D9A21B;--t:#FFF6DD}.strcard.c4{--c:#7A62C2;--t:#F0ECFB}
+.strcard:hover{border-color:var(--c);box-shadow:0 8px 18px rgba(0,0,0,.08);transform:translateY(-2px)}
+.strthumb{position:relative;display:block;width:100%;aspect-ratio:1.6/1;padding:0;border:0;background:var(--t);cursor:pointer}
+.strthumb{overflow:hidden;flex:none}
+.strthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.strnoimg{font-size:12px;color:var(--muted)}
+.strbadge{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);padding:2px 7px;border-radius:99px}
+.strmeta{padding:6px 10px 2px;min-width:0;min-height:87px}   /* 「Bookリンク公開中」の行が付いても、付かなくても、カードの高さは同じ */
+.strmeta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strmeta small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.stredit{margin:3px 10px 7px;padding:3px 8px;border:1px solid var(--c);color:var(--c);background:none;border-radius:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.stredit:hover{background:var(--t)}
+/* アーカイブの窓：［続きから編集］の下に［一覧に戻す］（同じ大きさ・控えめな色） */
+.strcard .strback{margin:-4px 10px 7px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:none;color:#5a554e;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.strcard .strback:hover{border-color:var(--c);color:var(--c);background:var(--t)}
+/* アーカイブの窓：カードをつまんで並べ替え */
+#driveList .strcard[data-aid],#locArcList .strcard[data-aid],#stDriveList .strcard[data-aid],#stRecentList .strcard[data-aid]{cursor:grab;-webkit-touch-callout:none}
+.strcard.arcdrag{border-style:dashed;border-color:var(--c);background:var(--t);box-shadow:none}   /* 持ち上げたカードの元の場所：置ける枠 */
+.strcard.arcdrag > *{visibility:hidden}
+.arcghost{position:fixed;z-index:100000;margin:0!important;pointer-events:none;transform:rotate(1.2deg) scale(1.03);box-shadow:0 10px 26px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.1);border-color:var(--c)!important;opacity:.96;transition:transform .16s ease,box-shadow .16s ease,left .16s ease,top .16s ease}
+body.arcdragging #gTip{display:none!important}   /* つまんでいる間は、ふきだしを出さない */
+.arcghost.drop{transform:none;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+body.arcdragging,body.arcdragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+/* 取り消しにくい操作の確認：赤い警告の窓 */
+#pagesModal.warn .sheet{border-top:4px solid #B23A3A}
+#pagesModal.warn #pagesTitle{color:#B23A3A;display:flex;align-items:center;gap:8px}
+#pagesModal.warn #pagesTitle::before{content:"";flex:none;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B23A3A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20z'/%3E%3Cpath d='M12 10v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+#pagesModal.warn #pagesMsg{background:#FBF1F0;border:1px solid #EBC9C5;border-radius:8px;padding:12px 14px}
+#pagesModal.warn #pagesMsg p{margin:0}
+#pagesModal.warn #pagesMsg .warnsub{margin-top:8px;font-size:12px;color:#7a5a55}
+.strdel{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer;opacity:0;transition:opacity .15s}
+.strcard:hover .strdel,.strdel:focus-visible{opacity:1}
+@media(hover:none){.strdel{opacity:1}}
+/* レイヤー: one card — heading, the add / copy / delete buttons, then the list */
+.ios .ilayer{padding-top:2px}
+.ios .ilayhd{display:flex;align-items:baseline;gap:8px;padding:8px 14px 0}
+.ios .ilayhd span{font-size:14px;font-weight:700}
+.ios .ilayhd small{font-size:11px;color:var(--ilab)}
+.ios .ilayer .ihead{padding:6px 10px 8px;border-bottom:1px solid var(--isep)}
+.ios .ilayer .iheadbtns .iadd,.ios .ilayer .iheadbtns .isml{height:28px;line-height:28px;font-size:12.5px;border-radius:6px}
+.ios .tchip .ltype,.ios .tchip .thumb{width:28px;height:28px;flex-shrink:0;border-radius:6px}
+/* the chosen part: tinted row (and its text box), the others picked with Shift a lighter tint */
+.ios .ilayer .tchip[aria-pressed=true],.ios .ilayer .titxt:not([hidden]){background:rgba(45,74,115,.12)}
+.ios .ilayer .tchip.multi{background:rgba(45,74,115,.06)}
+.ios .ilayer .tchip[aria-pressed=true] .tx{font-weight:700}
+.ios .tchip .ltype{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;background:#4a4b50;line-height:1}
+/* the buttons sit centred under the right-hand panel */
+.tacts{display:grid!important;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media (max-width:820px){.tacts{grid-template-columns:1fr}}
+.tacts .tctr{display:flex;gap:10px;justify-content:center;align-items:center}
+.tacts .tleft{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* パソコンの装飾：右の欄の一番下に［このページの装飾をリセット］、その下に［グリッド］［完了］（iPad の横向きと同じ並び） */
+#textModal.tpc .tpcacts{display:flex;padding:6px 0 10px}
+#textModal.tpc .tpcacts .cbtn{flex:1 1 auto;height:38px}
+#textModal.tpc .tacts{grid-template-columns:minmax(0,1fr) var(--tpw,330px);grid-template-rows:auto auto;row-gap:10px;align-items:center}
+#textModal.tpc .tacts .tleft{display:contents}
+#textModal.tpc .tacts .tleft .hint{display:none}
+/* 写真を下まで広げる：グリッド・完了を右の欄の下に重ねて置く */
+#textModal.tpc .tpanel{margin-bottom:96px}
+#textModal.tpc .tacts{margin-top:-96px;position:relative;z-index:1;pointer-events:none}
+#textModal.tpc .tacts > *,#textModal.tpc .tacts .tleft > *{pointer-events:auto}
+#textModal.tpc .tacts .cgrid{grid-column:2;grid-row:1;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px}
+#textModal.tpc .tacts .cgrid select{flex:1 1 auto;min-width:0}
+#textModal.tpc .tacts .tctr{grid-column:2;grid-row:2;display:flex}
+#textModal.tpc .tacts #tDone{flex:1 1 auto;height:40px}
+
+.cgrid > span:first-child{white-space:nowrap}
+/* 装飾: ＋文字・＋画像・複製・削除 span the panel width, bigger */
+.ios .ihead{padding:0 0 10px}
+.ios .ihead .iheadbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.ios .iheadbtns .iadd,.ios .iheadbtns .isml{height:40px;font-size:14.5px;padding:0 6px;width:100%}
+/* neutral look: white rounded cards on a light grey page */
+.spread,aside,.dropbar{border-radius:12px}
+.spread{box-shadow:0 1px 3px rgba(0,0,0,.05)}
+aside{box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.rtip{position:fixed;z-index:200;background:#1B1C1F;color:#fff;font-size:11px;line-height:1.4;padding:3px 8px;border-radius:5px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* 写真の調整: never taller than the window (scrolls if the window is tiny) */
+.cropacts{display:grid!important;grid-template-columns:1fr auto 1fr}
+.cropacts #cropDone{justify-self:end}
+#cropModal .sheet{max-height:calc(100vh - 32px);overflow-y:auto;max-width:min(1100px,100%)}
+.lowres{position:absolute;z-index:2;background:#C0392B;color:#fff;font-size:11px;font-weight:700;line-height:1.3;padding:3px 8px;border-radius:999px;pointer-events:auto;cursor:help;box-shadow:0 2px 6px rgba(0,0,0,.3);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spreads.cols4:not(.pagemode) .lowres{font-size:10px;padding:2px 6px}
+/* プレビュー画像のまま表示している写真：ページの中央下に小さく（本物が届いたら消える） */
+.pvbadge{position:absolute;z-index:2;transform:translate(-50%,-100%);background:rgba(42,43,46,.78);color:#fff;font-size:9px;font-weight:500;line-height:1.3;letter-spacing:.04em;padding:1px 6px;border-radius:999px;pointer-events:auto;cursor:help;white-space:nowrap;opacity:.85}
+.spreads.cols4:not(.pagemode) .pvbadge{font-size:8px;padding:1px 5px}
+/* 写真の調整: sliders about half the width, so the knob moves in finer steps */
+#cropModal .zoomrow{width:min(100%,max(360px,50%));grid-template-columns:5.5em 1fr 4em;gap:8px}
+/* every row's label takes the same width, so bars and buttons start on one line */
+#cropModal .rotrow > span:first-child{width:5.5em;flex-shrink:0}
+/* 写真の調整: sliders side by side, one row of photo buttons, the four actions centred in one style */
+#cropModal .zoompair{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+#cropModal .zoompair .zoomrow{width:auto;grid-template-columns:5.6em 1fr 4em}   /* 名前の幅をそろえて、2本のスライダーの位置を合わせる */
+#cropModal .rotrow{justify-content:center}
+#cropModal .rsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.cropacts2{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.cropacts2 .cdeco{display:inline-flex;align-items:center;gap:8px}
+.cropvseg{flex:none}
+.topage{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;font:inherit;font-size:12.5px;font-weight:600;color:#6b5a4f;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap}
+.topage svg{width:14px;height:14px;fill:currentColor;opacity:.85}
+.topage:hover,.topage:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+.cbtn{height:36px;padding:0 18px;font-size:13px;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;line-height:1}
+.cbtn.fill{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);min-width:96px}
+.cbtn.fill:hover{filter:brightness(1.1)}
+.cbtn.outline:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+@media (max-width:640px){#cropModal .zoompair{grid-template-columns:1fr}}
+.sheet h3 #cropLabel{font-size:15px;font-weight:700;color:var(--ink);margin-left:0}
+/* パソコン：写真の調整を、装飾と同じ画面構成に（左に写真、右に調整欄） */
+#cropModal.cpc .sheet{max-width:min(2000px,100%);width:100%;height:calc(100vh - 32px);max-height:none;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) var(--cpw,330px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"h h" "s p" "s a" "w a";gap:10px 14px}
+#cropModal.cpc .crophead{grid-area:h;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) var(--cpw,330px);column-gap:14px;align-items:center}
+/* パソコン：左に画面名、写真の真上の真ん中に写真の情報（ファイル名・px・容量）、そのすぐ右に［一覧｜見開き｜プレビュー］ */
+#cropModal.cpc #cropTitle,#cropModal.cpc #cropLabel{display:contents}
+#cropModal.cpc #cropLabel .cmode{grid-row:1;grid-column:1;justify-self:start}
+#cropModal.cpc .crophead .cropvseg{grid-row:1;grid-column:3;justify-self:start;margin:0}
+#cropModal.cpc #cropLabel .cres{display:block;grid-row:1;grid-column:4;justify-self:end;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+#cropModal.cpc #cropLabel .cinfo{grid-row:1;grid-column:2;justify-self:center;margin-left:0 !important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cropModal.cpc .cropstage{grid-area:s;min-height:0;min-width:0;overflow:hidden;align-items:center;padding:8px}
+#cropModal.cpc .lowwarn{grid-area:w;font-size:13px}
+#cropModal.cpc .croppanel{grid-area:p;overflow-y:auto;min-height:0}
+#cropModal.cpc .cropacts2{grid-area:a;display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0}
+#cropModal.cpc .cropacts2 .rsep{display:none}
+#cropModal.cpc .sheet > .zoompair,#cropModal.cpc .sheet > .rotrow{display:none !important}
+#cropModal.cpc .cropacts2 .cgrid{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px}
+#cropModal.cpc .cropacts2 .cgrid select{flex:1 1 auto;min-width:0}
+#cropModal.cpc #cropDone{width:100%;height:40px}
+/* 調整のカードの下のボタン（iPad の横向きと同じ並び） */
+#cropModal.cpc .cpcacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#cropModal.cpc .cpcacts .cbtn{flex:1 1 0;height:38px;min-width:0;padding:0 8px;white-space:nowrap}
+#cropModal.cpc .cpcacts .cdeco{display:contents}
+/* 装飾の表示のスイッチ：右の欄では［グリッド］の行と同じ形（左に名前、右にスイッチ） */
+.cdtg{display:inline-flex;align-items:center}
+.cdtg .cdlab{display:none}
+#cropModal.cpc .cpcacts .cdeco .cdtg,#cropModal .cpadacts .cdeco .cdtg{flex:1 0 100%;order:3;display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box;font-size:13px;border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:3px 6px 3px 12px;background:var(--panel)}
+#cropModal.cpc .cpcacts .cdeco .cdtg .cdlab,#cropModal .cpadacts .cdeco .cdtg .cdlab{display:inline;white-space:nowrap}
+#cropModal.cpc .cpcacts .cdeco .cdtg .tl,#cropModal .cpadacts .cdeco .cdtg .tl{display:none}
+/* ［グリッド］のスイッチと同じく、右に ON / OFF（iOS 風の見た目のときは文字なし） */
+#cropModal.cpc .cpcacts .cdtg .toggle::after,#cropModal .cpadacts .cdtg .toggle::after{content:"OFF"}
+#cropModal.cpc .cpcacts .cdtg .toggle[aria-checked="true"]::after,#cropModal .cpadacts .cdtg .toggle[aria-checked="true"]::after{content:"ON"}
+.ios .cdtg .toggle::after{content:none !important}
+/* この見開きに装飾がなくスイッチが隠れているときは、行ごと隠す */
+.cdtg:has(> .toggle[hidden]){display:none !important}
+#cropModal.cpc .cpcacts #cropDelete{order:1}
+#cropModal.cpc .cpcacts .cdeco #cropToText{order:2}
+#cropModal.cpc .cpcacts #cropReset{flex:1 0 100%;order:0}
+#cropLabel .cmode{display:none}
+#cropModal.cpc #cropLabel .cmode{display:inline;font-size:16px}
+#cropModal.cpc #cropLabel .cpg{display:none}
+#cropModal.cpc #cropLabel .cinfo{margin-left:12px;font-size:12px;font-weight:400;color:var(--muted)}
+#cropModal.cpc .croppanel .ipos{flex-wrap:wrap}
+#cropModal.cpc .croppanel .ipos > span:first-child{min-width:3.6em}
+.lowwarn{margin:0;color:#C0392B;font-size:15px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ios .ialign .irow{gap:8px}
+.ios .ialign .alab{width:4.2em;flex-shrink:0;font-size:13px;color:var(--ilab)}
+.ios .ialign .ichip{padding:6px 10px}
+.ios .ialign .iempty{padding:2px 14px 10px}
+.ios .tchip.multi .ck{opacity:.55}
+.ios .tchip .gtag{flex-shrink:0;font-size:10px;font-weight:700;color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:0 4px;line-height:15px}
+
+/* ===== やわらかテーマ: the same look as the 「何を作りますか？」 screen =====
+   the accent follows what is being made (見開き画像 coral / コンビニ印刷 teal / LIFE amber / GRAPH lavender);
+   the areas photos sit on stay neutral grey so colours are judged correctly */
+body.th1{--accent:#D9694F;--tint:#FFF1EC}
+body.th2{--accent:#23877B;--tint:#E6F5F2}
+body.th3{--accent:#B07D08;--tint:#FFF6DD}
+body.th4{--accent:#6E55B8;--tint:#F0ECFB}
+body{--tint:#EEF2F8}
+header{padding:3px 16px 3px !important;border-radius:0 0 18px 18px;
+  background:radial-gradient(circle at 3% 30%,rgba(255,255,255,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 97% 70%,rgba(255,255,255,.7) 0 3px,transparent 4px),radial-gradient(circle at 60% 15%,rgba(255,255,255,.6) 0 2px,transparent 3px),linear-gradient(110deg,#FFE2D4 0%,#FFF0C8 35%,#DFF3EA 68%,#E2E8FF 100%) !important;
+  box-shadow:0 4px 14px rgba(120,80,40,.08)}
+header h1{font-family:var(--body);font-weight:700;color:#B4573A;letter-spacing:.22em;font-size:17px}   /* same lettering as PHOTO BOOK MAKER on the first screen */
+header .howto summary{background:rgba(255,255,255,.75);border-color:transparent}
+.modeline select,.modeline .toggle{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.06);border-radius:10px}
+.modeline .toggle{border-radius:999px}
+.modeline .mctl > span,.modeline .mctl > label{color:#6b5a4f}
+.modeline input[type=range],.ios input[type=range],input[type=range]{accent-color:var(--accent)}
+.spread,aside,.dropbar{border-radius:16px !important;border-color:transparent !important;box-shadow:0 2px 12px rgba(80,60,40,.07)}
+.dropbar{border-style:solid !important}
+/* 表示切り替えのバー：外枠なし、ボタンのかたまりだけ */
+.dropbar:not(.dragover){background:transparent !important;box-shadow:none !important;border-color:transparent !important}
+.dropbar::before{display:none}
+.dropbar .vseg{box-shadow:0 2px 10px rgba(80,60,40,.10)}
+.dropbar{margin-bottom:-14px}   /* main の gap(14px) を打ち消して、ボタンの上下の余白をそろえる */
+.spread.target .stage{outline-color:var(--accent)}
+.primary{border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.08);transition:transform .12s,filter .12s}
+.primary:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.05)}
+.primary:disabled{box-shadow:none}
+.outline{border-radius:12px}
+/* ボタンの枠のディテールをそろえる（角丸4px・線1px）：枠線ボタン・赤い枠線ボタン・塗りボタン（［完了］の形が基準） */
+button.outline:not(.bdopt),button.danger:not(.bdopt),button.primary,.cbtn,.cbtn.fill,.cbtn.outline,.cbtn.danger,.picks .outline,.picks .danger,a.outline{border-radius:4px}
+#saveModal .actions button#saveYes,#saveModal .actions button#saveNo,.modal .actions button.outline,.modal .actions button.danger:not(.bdopt),.modal .actions button.primary{border-radius:4px}
+.danger,.cbtn.outline,.cbtn.danger{border-width:1px}
+.picks .outline,.picks .danger{border-radius:4px}
+.vseg{border-radius:999px !important;border-color:rgba(0,0,0,.08) !important;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.vseg button + button{border-left-color:rgba(0,0,0,.06) !important}
+.vseg button[aria-pressed=true]{background:var(--tint) !important;color:var(--accent) !important;font-weight:700}
+.seg{border-radius:999px}
+.sechead.boxed{border-radius:12px;border-color:rgba(0,0,0,.06)}
+.gridbox{flex-wrap:wrap;row-gap:4px}
+.gridbox .gridsel{flex:1 1 100%;width:100%;font-size:12px;padding:4px 6px;margin:0 0 2px}
+.gridbox.off .gridsel{opacity:.55}
+.settings summary{border-radius:12px}
+.pgarrow{border-color:var(--accent);color:var(--accent)}
+.pgarrow:not(:disabled):hover{background:var(--accent);color:#fff}
+.howto .howbody{border-radius:14px}
+.howto ol li::marker{color:var(--accent)}
+.icon-btn{border-radius:8px}
+.picks #clearAll{border-color:rgba(0,0,0,.1);color:#B23B30;background:#fff}
+.picks #clearAll:hover{border-color:#B23B30}
+
+/* ===== はじめての案内（ツアー） ===== */
+.tour{position:fixed;inset:0;z-index:70}
+.manual{position:fixed;inset:0;z-index:80;background:rgba(20,18,16,.45);display:flex;align-items:center;justify-content:center;padding:3vh 16px}
+.manual[hidden]{display:none}
+.mansheet{width:min(880px,100%);height:100%;background:var(--panel);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.manbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.manclose{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.manclose:hover{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#manualFrame{flex:1;border:0;width:100%;background:#fff}
+.tourhole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,16,12,.58),0 0 0 3px var(--accent);transition:all .3s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+.tourpop{position:fixed;width:300px;background:var(--panel);color:var(--ink);border-radius:16px;padding:16px 18px 14px;box-shadow:0 16px 40px rgba(0,0,0,.28);transition:top .3s,left .3s;animation:stIn .3s}
+.tourpop::before{content:"";position:absolute;left:var(--ax,40px);width:14px;height:14px;background:var(--panel);transform:rotate(45deg);top:-7px}
+.tourpop.up::before{top:auto;bottom:-7px}
+.tourstep{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--accent);background:var(--tint,#EEF2F8);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.tourpop b{display:block;font-size:15px;margin-bottom:4px}
+.tourpop p{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:var(--muted);white-space:pre-line}
+.tourbtns{display:flex;align-items:center;gap:6px}
+.tourskip{margin-right:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px 2px}
+.tourprev,.tournext{border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 16px;cursor:pointer}
+.tourprev{border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tournext{border:0;background:var(--accent);color:#fff}
+.tourreplay{margin-top:10px;border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.stchips button small{display:block;font-size:10.5px;font-weight:400;opacity:.8;margin-top:1px;letter-spacing:0}
+.stsumnote{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.stsumwarn{display:block;margin-top:6px;padding:6px 9px;border-radius:6px;background:rgba(255,255,255,.7);font-size:12px;color:#8a4b12;line-height:1.55}
+.stwarnbox{margin-left:auto;max-width:540px}
+.stwarnbox .stsumwarn{margin:0;white-space:pre-line;background:rgba(255,255,255,.75);font-size:11.5px}
+.cgrid{display:inline-flex;align-items:center;gap:8px;font-size:13px;border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:3px 6px 3px 12px;background:var(--panel)}
+.cgrid .cgridsel{width:auto;font-size:12px;padding:3px 6px;border-radius:8px}
+.cgrid:has([aria-checked="false"]) .cgridsel{opacity:.55}
+.crophead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.crophead h3{margin-right:auto}
+.lowwarn .cutnote{color:#9a6a12;font-weight:600}
+.viewer.vlight{color:#1B1C1F}
+.viewer.vlight .vbar .vt small{color:#6A6964}
+.viewer.vlight .vclose{border-color:#C9C8C3;color:#1B1C1F}
+.viewer.vlight .vclose[aria-pressed="true"]{color:#101318}
+.viewer.vlight #vGridBtn{color:#1B1C1F}
+.viewer.vlight .varrow{background:rgba(0,0,0,.06);color:#1B1C1F}
+.viewer.vlight .vstrip button{border-color:#C9C8C3;color:#6A6964}
+.viewer.vlight .vstrip button[aria-current="true"]{color:#101318}
+.croptip{position:fixed;z-index:60;padding:8px 12px;border-radius:8px;background:#2a2b2e;color:#fff;font-size:12px;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap}
+.croptip::before{content:"";position:absolute;top:-5px;left:22px;border:5px solid transparent;border-top:0;border-bottom-color:#2a2b2e}
+.croptip .ctlead{display:none}
+.croptip.side .ctlead{display:inline}
+.croptip.side::before{top:14px;left:-5px;border:5px solid transparent;border-left:0;border-right-color:#2a2b2e}
+.cropmenu{position:fixed;z-index:59;background:var(--panel,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:4px;font-size:13px}
+.cropmenu .cmitem{padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.cropmenu .cmitem:hover{background:var(--tint,rgba(0,0,0,.06))}
+.cropmenu .cmitem.on{color:var(--accent);font-weight:700}
+.sthero{position:relative;padding-top:34px !important;padding-bottom:30px !important}
+.stmark{position:absolute;right:18px;bottom:10px;font-size:9.5px;font-weight:700;letter-spacing:.24em;color:#B4573A;opacity:.6}
+/* 最初の画面：帯は控えめに、カードのまわりにゆとりを */
+#stStep1.ststep{gap:0;padding-bottom:26px}
+#stStep1 .sthero{height:136px;padding:0 26px !important;display:block}
+/* 最初の画面の帯の右下に、編集画面と同じ文字のロゴ */
+#stStep1 .stlogo{position:absolute;right:22px;bottom:12px;z-index:2;font-family:var(--body);font-weight:700;color:#B4573A;letter-spacing:.22em;font-size:11px;line-height:1;white-space:nowrap;pointer-events:none}
+@media (max-width:900px){ #stStep1 .stlogo{right:14px;bottom:5px;font-size:9px;letter-spacing:.18em} }
+@media (max-width:600px){ #stStep1 .stlogo{right:12px} }
+#stStep1 .sthero h3{position:absolute;left:26px;right:26px;top:50%;transform:translateY(-50%);margin:0;font-size:26px;line-height:1.4}
+#stStep1 .stsub{margin:26px 0 18px;font-size:14px}
+#stStep1 .stcard span{font-size:13.5px;line-height:1.6}
+/* 最初の画面のカード：名前 → ひと言（1行） → 小さな仕様。ひと言は言葉の切れ目でだけ折り返す */
+#stStep1 .stcard{grid-template-rows:1fr auto 1fr}
+#stStep1 .stcard .stic{grid-row:1 / 4}
+#stStep1 .stcard .stcatch{align-self:center}
+#stStep1 .stcard .ph{display:inline-block}
+/* Photoback の2枚は、スマホでは「Photoback／LIFE」「Photoback／GRAPH」と同じ位置で改行してそろえる */
+.stcard .stbr{display:none}
+#stStep1 .stcard .stspec{grid-column:2;align-self:start;font-size:11.5px;line-height:1.5;color:var(--muted);opacity:.8;letter-spacing:.04em;margin-top:2px}
+#stStep1 .stcard b{font-size:17px}
+#stStep1 .stchoices{gap:16px;margin-top:0}
+#stStep1 .stcard{padding:18px 16px}
+#stStep1 .stfoot{margin-top:26px}
+/* 高さの低い画面：縦にスクロールしないで収まるように詰める */
+@media all{
+  #stStep1 .sthero{height:104px}
+  #stStep1 .sthero h3{font-size:23px}
+  #stStep1 .stsub{margin:16px 0 12px}
+  #stStep1 .stcard{padding:11px 16px}
+  #stStep1 .stchoices{gap:12px}
+  #stStep1 .stfoot{margin-top:16px}
+  #stStep1.ststep{padding-bottom:18px}
+  #startModal .strecent{margin-top:14px}
+  #startModal .strthumb{aspect-ratio:1.6/1}
+  #startModal .strhead{margin-bottom:6px}
+  #startModal .strmeta{padding:5px 10px 1px;min-height:90px}
+  #startModal .strmeta small{line-height:1.45}
+  #startModal .stredit{margin-top:4px}
+}
+@media (max-height:820px){ #stStep1 .sthero{height:88px} #stStep1 .stcard{padding:9px 16px} }
+#stPages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;flex:1 1 auto;min-width:0;width:100%}
+#stPages button{width:100%;padding:6px 4px}
+#stPages button small{white-space:nowrap;letter-spacing:-.01em}
+#stPages button b{font-weight:700;font-size:13.5px}
+.stfixed{display:inline-block;border:1px solid var(--c);background:var(--c);color:#fff;font-size:12.5px;font-weight:700;border-radius:6px;padding:6px 12px}
+.stfixnote{align-self:center;font-size:12px;color:var(--muted);margin-left:4px}
+.qnote{margin:4px 0 0;font-size:11px;line-height:1.55}
+/* 最初の画面：小さい画面では中をスクロールできるように */
+/* 起動時の背景：和紙（描けるまでは無地の紙の色）。端末が暗い設定でも、いつも明るい紙 */
+#startModal{background:#EDE6DA 0 0/512px 512px}
+#startModal .startsheet{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+/* iPad 縦：最初の画面がスクロールしないで全部見えるように、縦の余白を少しずつ詰める（画面の高さが足りないときだけ） */
+@media (pointer:coarse) and (orientation:portrait) and (min-width:601px) and (max-height:1180px){
+  #startModal .startsheet{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+  #startModal #stStep1 .sthero{height:72px}
+  #startModal #stStep1 .sthero h3{font-size:21px}
+  #startModal #stStep1 .stsub{margin:12px 0 10px;font-size:13px}
+  #startModal #stStep1 .stchoices{gap:10px}
+  #startModal #stStep1 .stcard{padding:9px 16px;row-gap:2px}
+  #startModal #stStep1 .stcard b{line-height:1.3}
+  #startModal #stStep1 .stcard .stcatch{line-height:1.5}
+  #startModal .strecent{margin-top:12px}
+  #startModal #stDrive .gbar{margin-bottom:8px}
+  #startModal .strkind{padding:4px 10px 3px}
+  #startModal .strthumb{aspect-ratio:1.67/1}
+  #startModal .strmeta{padding:4px 10px 1px;min-height:88px}
+  #startModal .stredit{margin:3px 10px 5px;padding:3px 8px}
+  #startModal #stStep1 .stfoot{margin-top:12px}
+  #startModal #stStep1.ststep{padding-bottom:12px}
+}
+/* スマホ幅：最初の画面は項目名を上に、ページ数は2列。上部の選択欄は画面からはみ出さない */
+@media (max-width:560px){
+  .strow{flex-direction:column;gap:6px}
+  .stlab{width:auto;padding-top:0}
+  #stPages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stwarnbox{max-width:none;margin-left:0}
+}
+@media (max-width:640px){
+  .modeline .mctl{min-width:0;max-width:100%}
+  .modeline select{max-width:calc(100vw - 150px)}
+}
+
+/* 角丸のそろえ方（3段）：浮いて出る枠 12px ／ カード 6px ／ 枠の中の小さな部品 5px。
+   写真はカードの縁から約4px内側にあるので、カードは 6px にすると写真の四角とすなおに重なる */
+:root{--r-lg:12px;--r-md:6px;--r-sm:5px}
+/* 写真を少しでも大きく：カードどうしのすき間と、カードの内側の余白を詰める */
+.spreads{gap:8px}
+.spreads.cols4:not(.pagemode){gap:6px}
+.spreads.cols5:not(.pagemode){gap:5px}
+.spreads .stage{padding:3px}
+.spreads .bar{padding-top:3px;padding-bottom:3px}
+.spread,aside,.dropbar{border-radius:var(--r-md) !important}
+header{border-radius:0 0 var(--r-lg) var(--r-lg) !important}
+.spread .bar button{border-radius:var(--r-sm)}
+.wbtn{border-radius:7px}
+/* ［別名］のメニュー（別名で保存／名前を変更） */
+.workmenu{position:fixed;z-index:9000;min-width:168px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.workmenu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:5px;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.workmenu button:hover,.workmenu button:focus-visible{background:var(--bg);color:var(--accent);outline:none}
+.workmenu svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.renin{box-sizing:border-box;width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.renin:focus{outline:none;border-color:var(--accent)}
+/* BOOKの名前のまとまり（ドライブ・パソコン）も、［上書き］［別名］と同じ枠の様式に */
+.wfile.wclick,.wfile.wpc{box-sizing:border-box;height:30px;padding:0 9px 0 7px;margin:0 2px 0 0;border:1px solid rgba(0,0,0,.06);border-radius:7px;background:rgba(255,255,255,.85)}
+#modeLine .wfile.wclick,#modeLine .wfile.wpc{height:28px}
+.wfile.wclick:hover,.wfile.wclick:focus-visible{border-color:var(--accent);background:#fff;outline:none}
+.setsh-in,.startsheet,.mansheet,.tourpop,.howto .howbody,.tourhole,.selpop,body.sidedrawer .grid>aside{border-radius:var(--r-lg) !important}
+.sidetab{border-radius:var(--r-lg) 0 0 var(--r-lg)}
+.selpop button{border-radius:var(--r-sm)}
+.stcard{border-radius:var(--r-lg)}
+.modal > .sheet{border-radius:var(--r-lg)}
+.mctl select,.setsh-body select{border-radius:var(--r-sm)}
+
+/* iPad・スマホのプレビュー：主役は写真。上のボタン・矢印・ページ番号は小さく、写真を大きく */
+@media (pointer:coarse){
+  .vbar{padding:6px 12px;gap:8px}
+  .vbar .vt{font-size:15px}
+  .vbar .vt small{font-size:11px;margin-left:8px}
+  .vbtns{gap:6px}
+  .vclose,#vClose,#vGridBtn{min-height:30px;min-width:0;padding:4px 12px;font-size:13px;font-weight:600;letter-spacing:.04em;border-radius:6px}
+  #vClose{min-height:0;height:24px;padding:0 12px;font-size:12px;border-radius:5px}
+  .vstage{padding:2px 4px}
+  .varrow,.viewer .varrow{top:50%;bottom:auto;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;background:rgba(0,0,0,.38);color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .varrow.prev{left:8px}.varrow.next{right:8px}
+  .varrow:disabled{opacity:0;pointer-events:none}
+  .viewer.vlight .varrow{background:rgba(255,255,255,.55);color:#1B1C1F}
+  .vstrip{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:4px;padding:6px 10px 8px;-webkit-overflow-scrolling:touch}
+  .vstrip::-webkit-scrollbar{display:none}
+  .vstrip button{flex:none;min-width:30px;height:24px;font-size:11px;padding:0 7px;border-radius:5px}
+  .vstrip > :first-child{margin-left:auto}.vstrip > :last-child{margin-right:auto}
+}
+
+/* スマホの縦：上のひとことは1行、4つの選択は横2×縦2（アイコンは上、文字は下） */
+@media (max-width:560px){
+  .startsheet #stStep1.ststep{padding-left:14px;padding-right:14px}
+  #stStep1 .sthero{height:62px !important;padding:0 14px !important}
+  #stStep1 .sthero h3{left:22px;right:22px;font-size:19px;white-space:nowrap;overflow:hidden;text-align:center;letter-spacing:.02em}
+  #stStep1 .stsub{margin:12px 0 10px;font-size:12px;text-align:center}
+  #stStep1 .stchoices{grid-template-columns:1fr 1fr !important;gap:8px}
+  #stStep1 .stcard{grid-template-columns:36px 1fr;grid-template-rows:auto 1fr;column-gap:9px;row-gap:8px;align-items:center;padding:11px 11px 12px !important}
+  #stStep1 .stcard .stic{grid-row:1;grid-column:1;width:36px;height:36px;border-radius:9px}
+  #stStep1 .stcard .stic svg{width:28px;height:21px}
+  #stStep1 .stcard b{grid-row:1;grid-column:2;align-self:center;font-size:clamp(11.5px,3.6vw,14px);line-height:1.25;letter-spacing:.01em;word-break:keep-all;overflow-wrap:normal}
+  #stStep1 .stcard span{grid-row:2;grid-column:1 / -1;align-self:start;font-size:11px;line-height:1.55}
+  #stStep1 .stcard{grid-template-rows:auto auto auto}
+  #stStep1 .stcard .stbr{display:inline}
+  #stStep1 .stcard .stic{grid-row:1}
+  #stStep1 .stcard .ph{grid-row:auto;grid-column:auto}
+  #stStep1 .stcard .stspec{grid-row:3;grid-column:1 / -1;font-size:10px;margin-top:-4px}
+}
+
+@media (pointer:coarse){
+  .vstage{touch-action:none;overflow:hidden}
+  .vstage canvas{will-change:transform}
+  .viewer.vzoomed .varrow{opacity:0;pointer-events:none}
+}
+
+/* スマホ・タブレット（せまい画面）の装飾：全体を1つにスクロール、写真は大きく */
+@media (max-width:820px){
+  #textModal{padding:0}
+  #textModal .tsheet{height:100dvh;max-height:none;border-radius:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px));gap:8px}
+  #textModal .tlayout{flex:none;display:flex;flex-direction:column;gap:10px}
+  /* 写真は上に止めたまま、下の調整メニューだけがスクロールする */
+  #textModal .tstage{height:min(66vh,calc(100vw * .95));padding:2px;flex:none;position:sticky;top:-10px;z-index:6;box-shadow:0 8px 14px -10px rgba(0,0,0,.5)}
+  #textModal .tsheet{scroll-padding-top:0}
+  #textModal .tpanel{overflow:visible;min-height:auto;flex:none}
+  #textModal .cnav{width:32px;height:32px;border-radius:50%;font-size:22px;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #textModal .cnav.prev{left:4px}#textModal .cnav.next{right:4px}
+}
+@media (pointer:coarse){ #textTitle span,#textModal .tleft .hint{display:none} }
+
+/* せまい画面の写真の調整：「横幅・縦幅・中央」で1列、「左90°・右90°・左右反転・上下反転」で1列 */
+@media (max-width:640px){
+  .rotrow{display:grid !important;grid-template-columns:repeat(24,minmax(0,1fr));gap:6px !important}
+  .rotrow .rsep{display:none}
+  .rotrow .icon-btn{width:100%;min-width:0;padding:0 2px;white-space:nowrap;justify-content:center;gap:3px;font-size:clamp(11px,3.3vw,12.5px)}
+  .rotrow #fitW,.rotrow #fitH,.rotrow #fitC{grid-column:span 8}
+  .rotrow #rotL,.rotrow #rotR{grid-column:span 5}
+  .rotrow #flipH,.rotrow #flipV{grid-column:span 7}
+}
+
+@media (max-width:640px){
+  .cropacts2{justify-content:center;column-gap:8px;row-gap:10px}
+  .cropacts2 .rsep{display:none}
+  .cropacts2 .cgrid{flex:0 0 auto}
+}
+
+/* 画面を重ねているあいだは、うしろのページを固定 */
+html.mlock,html.mlock body{overflow:hidden;overscroll-behavior:none}
+html.mlock .modal .sheet,html.mlock .viewer,html.mlock .setsh-in,html.mlock .vgrid{overscroll-behavior:contain}
+
+/* スマホ・タブレット：画面が横にずれないように（画面の外にあるものまで横スクロールで見えてしまうのを防ぐ）。2回タップでの拡大もしない */
+@media (pointer:coarse){
+  /* hidden だと上のバーが固定されなくなる（body がスクロールの箱になる）ので clip を使う */
+  html,body{overflow-x:clip;max-width:100%}
+  html{touch-action:manipulation}
+}
+@supports not (overflow:clip){ @media (pointer:coarse){ html,body{overflow-x:visible} html{overflow-x:hidden} } }
+
+/* パーツレイヤー：見出しを押すと、一覧を閉じたり開いたりできる（＋文字・＋画像などのボタンはいつも出す） */
+.ilaytog{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ilaychev{border:0;background:none;padding:6px 2px 6px 10px;margin:0 -2px 0 2px;cursor:pointer;display:inline-flex;align-items:center;align-self:center;-webkit-tap-highlight-color:transparent}
+.ilaychev .chev{display:block;width:8px;height:8px;border-right:2px solid #C4C4C7;border-bottom:2px solid #C4C4C7;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.ilayer.laycl .ilaychev .chev{transform:rotate(-45deg)}
+.ilaycnt{font-style:normal;font-weight:500;font-size:.85em;opacity:.6}
+.ilayer.laycl #tChips{display:none}
+
+/* スマホ：上の行に「グリッド」と「装飾表示」、下の行にリセット・写真を解除・装飾・完了を1行で */
+@media (max-width:640px){
+  .cropacts2 .cdeco{display:contents}
+  .cropacts2 .cgrid{order:1}
+  .cropacts2 #cropTextOn{order:2}
+  .cropacts2{row-gap:0 !important}
+  .cropacts2::after{content:'';order:3;flex-basis:100%;height:0}
+  .cropacts2 .cbtn{margin-top:12px}
+  .cropacts2 .cgrid{max-width:100%;min-width:0;box-sizing:border-box}
+  .cropacts2 .cgrid .cgridsel{min-width:0;flex:1 1 auto}
+  .cropacts2 #cropReset{order:4}.cropacts2 #cropDelete{order:5}.cropacts2 #cropToText{order:6}.cropacts2 #cropDone{order:7}
+  .cropacts2 .cbtn{flex:1 1 0;min-width:0 !important;padding:0 4px;height:40px;font-size:clamp(11.5px,3.4vw,13.5px);letter-spacing:0}
+  .cropacts2 #cropDelete{flex-grow:1.35}
+  .cropacts2 #cropDone{flex-grow:1.15}
+}
+
+/* スマホ・タブレットの見開き表示：左右の余白は ‹ › の要不要に合わせ、縦向き・横向きそれぞれで写真をできるだけ大きく */
+@media (pointer:coarse){
+  .spreads.pagemode .stage{padding:4px;min-height:0;height:calc(100dvh - var(--hdrH,48px) - var(--dropH,40px) - 96px)}
+  .spreads.pagemode .spread .bar{padding:8px 12px}
+  .spreads.pagemode .spread .bar .icon-btn{height:32px}
+  .pagenav{margin:4px 0 0}
+  .spreads.pagemode .pgarrow.over{width:32px;height:32px;border:0;background:rgba(0,0,0,.4);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .spreads.pagemode .pgarrow.over svg{width:17px;height:17px}
+  .spreads.pagemode .pgarrow.over:disabled{opacity:0;pointer-events:none}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  .spreads.pagemode .stage{height:calc(100dvh - var(--hdrH,48px) - var(--dropH,40px) - 48px)}
+  .spreads.pagemode .spread .bar{padding:4px 12px}
+  .pagenav{display:none}
+}
+
+/* スマホ・タブレットの「横の表示」：向きごとに並ぶ数を変える（ボタンの◯枚＝横に並ぶページ数）
+   スマホ縦 2／4枚 ・ スマホ横 4／8枚 ・ タブレット縦 2／4／8枚 ・ タブレット横 4／8／10枚 */
+@media (pointer:coarse) and (orientation:portrait){
+  .spreads{grid-template-columns:minmax(0,1fr) !important}
+  .spreads.cols4:not(.pagemode){grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .spreads.cols4.cols5:not(.pagemode){grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+}
+@media (pointer:coarse) and (orientation:landscape){
+  .spreads{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .spreads.cols4:not(.pagemode){grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+  .spreads.cols4.cols5:not(.pagemode){grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+}
+.spreads.pagemode{grid-template-columns:minmax(0,1fr) !important}
+
+/* 見開きの下の行：左端に左ページの番号、右端に右ページの番号、真ん中に 見開き・装飾（aA）・保存（フロッピー） */
+.spread .bar{display:grid !important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;align-items:center;gap:6px;position:relative}
+.spread .bar .vals{display:none}
+.spread .bar .bside{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+.spread .bar .bside.r{justify-content:flex-end}
+.spread .bar .bside .pn{max-width:none;flex:none;padding:2px 4px;white-space:nowrap}
+.spread .bar .bside .val{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.spread .bar .bside .val b{font-size:12px;color:#C0392B;letter-spacing:.03em}
+.spread .bar .bside .val small{font-size:11px;color:#C0392B;font-weight:500}
+.spread .bar .ctr{position:static !important;transform:none !important;display:flex;align-items:center;gap:6px;grid-column:2}
+.spread .bar .ctr .icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:30px;padding:0 9px}
+.spread .bar .txtbtn .aa{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;letter-spacing:.01em;line-height:1}
+.spread .bar .save .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.spreads.cols4:not(.pagemode) .bar .ctr .icon-btn{min-width:30px;height:28px;padding:0 6px}
+.spreads.cols4:not(.pagemode) .bar .bside .val small{display:none}
+@container (max-width:330px){ .spread .bar .bside .val{display:none} }
+
+.spreads.cols4:not(.pagemode) .bar{padding:4px 6px;gap:4px}
+.spreads.cols4:not(.pagemode) .bar .ctr{gap:4px}
+.spreads.cols4:not(.pagemode) .bar .ctr .icon-btn{min-width:28px;height:26px;padding:0 5px}
+.spreads.cols4:not(.pagemode) .bar .txtbtn .aa{font-size:13px}
+.spreads.cols4:not(.pagemode) .bar .save .ico{width:13px;height:13px}
+#cropModal #cropSave{flex:1 0 100%;order:3}   /* どの画面でも専用の1行（パソコン・iPad：［リセット］［写真を解除］［装飾］の下／スマホ：グリッドの下） */
+.spreads.cols4:not(.pagemode) .bar .lay svg{width:15px;height:11px}
+/* せまいカードでは、表紙の番号を1文字に（裏表紙→裏、表紙→表） */
+
+/* テンプレの値：左右それぞれの写真の真ん中に */
+.spread .bar .pval{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:4px;white-space:nowrap;pointer-events:none}
+.spread .bar .pval.l{left:25%}
+.spread .bar .pval.r{left:75%}
+.spread .bar .pval b{font-size:12px;color:#C0392B;letter-spacing:.03em}
+.spread .bar .pval small{font-size:11px;color:#C0392B;font-weight:500}
+.spread .bar .pval.nosm small,.spread .bar .pval.nosmall small{display:none}
+.spread .bar .pval.novl{visibility:hidden}
+/* テンプレートOFFの一覧：ページ番号を、それぞれのページの真ん中の下に（真ん中のボタンはそのまま） */
+/* 一覧スマート：見開きの下はページ番号だけ（Photoback の一覧と同じ）。ON のあいだテンプレートは設定のままグレーで触れない */
+body.simplelist #tplBox{opacity:.45;pointer-events:none}
+/* 一覧スマートの一覧では、画面の背景を見開きのカードの中と同じ色に（カードの境目を見せない） */
+body.simplelist:has(.spreads:not(.pagemode)){background:var(--panel) !important}
+.spread .bar .sname{display:none}
+body.simplelist .spreads:not(.pagemode) .spread .bar > :not(.sname){display:none !important}
+body.simplelist .spreads:not(.pagemode) .spread .bar .sname{display:block;grid-column:1 / -1;width:100%;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,'Hiragino Sans','Noto Sans JP',sans-serif;font-size:11px;font-weight:400;color:#6E6E6E;padding:6px 0 2px;letter-spacing:.02em}
+body.simplelist .spreads:not(.pagemode) .spread .bar .sname[data-side=r]{padding-left:50%}
+body.simplelist .spreads:not(.pagemode) .spread .bar .sname[data-side=l]{padding-right:50%}
+body.notpl .spreads:not(.pagemode) .spread .bar .bside .pn{position:absolute;top:50%;left:25%;transform:translate(-50%,-50%)}
+body.notpl .spreads:not(.pagemode) .spread .bar .bside.r .pn{left:75%}
+
+/* せまいカード：ボタンとすき間を少し詰めて、テンプレの値（数値まで）が入る場所を作る */
+@container (max-width:270px){
+  .spread .bar{padding:4px 5px !important;gap:3px !important}
+  .spread .bar .ctr{gap:3px}
+  .spread .bar .ctr .icon-btn{min-width:25px !important;height:25px !important;padding:0 4px !important}
+  .spread .bar .txtbtn .aa{font-size:12px}
+  .spread .bar .save .ico{width:12px;height:12px}
+  .spread .bar .lay svg{width:14px;height:10px}
+  .spread .bar .bside .pn{padding:2px 2px;font-size:13px}
+  .spread .bar .pval b{font-size:11px;letter-spacing:0}
+}
+
+body:not(.sidedrawer) .sidetab,body:not(.sidedrawer) .sidescrim{display:none !important}
+#setBtn[hidden]{display:none !important}
+
+/* パソコンでも窓をせまくしたときは、上のバーをスマホ・タブレットと同じ1行の形に */
+@media (pointer:fine) and (max-width:900px), (hover:hover) and (max-width:900px){
+  header:has(#modeLine){flex-wrap:nowrap !important;align-items:center}
+  /* 縦をできるだけ詰める：上のバーと、一覧・見開き・プレビューの行 */
+  header:has(#modeLine){padding-top:5px !important;padding-bottom:5px !important}
+  #modeLine{padding:0 !important}
+  #setBtn.setbtn{padding:5px 12px 5px 10px;font-size:12.5px}
+  #modeLine .wbtn{height:28px}
+  .dropbar{padding-top:3px !important;padding-bottom:3px !important}
+  .viewrow .vseg button{padding-top:4px;padding-bottom:4px}
+  .wrap:has(#modeLine){padding-inline:12px}
+  body.sidedrawer .grid{padding-right:22px}
+  #modeLine{flex:1 1 auto !important;min-width:0;flex-wrap:nowrap !important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+  #modeLine::-webkit-scrollbar{display:none}
+  #modeLine > *{flex:none}
+  #modeLine .workbtns{position:sticky;right:0;z-index:2;flex:none !important;min-width:0 !important;margin-left:auto;padding-left:16px;background:linear-gradient(to right,rgba(234,236,250,0),rgba(234,236,250,.96) 14px)}
+  #modeLine .workbtns .wfile{max-width:170px}
+}
+@media (pointer:fine) and (max-width:600px){
+  #gConn span{font-size:0}
+  header:has(#modeLine) .closeed{font-size:0}
+  header:has(#modeLine) .closeed::before{content:'× 閉じる';font-size:12px}
+  #gConn span::after{content:'つなぐ';font-size:12px}
+  #modeLine .workbtns{padding-left:8px;background:none}
+  #modeLine{overflow:hidden}
+  #modeLine > #setBtn{flex:0 1 auto;min-width:0}
+  #setBtn .setsum{overflow:hidden;text-overflow:ellipsis}
+}
+@media (pointer:fine) and (max-width:900px){
+  #modeLine .workbtns .wfile{max-width:110px}
+  #modeLine .workbtns .wfile small{display:none}
+}
+
+/* iPhone・iPad のブラウザでは 100vh が「ブラウザの枠が隠れたときの高さ」になり、下が切れる。見えている高さ（dvh）で合わせる */
+@supports (height:100dvh){
+  .sheet{max-height:calc(100dvh - 32px)}
+  .tsheet{height:calc(100dvh - 32px)}
+}
+/* タブレット横向きなど広い画面の装飾：画面いっぱいに開き、写真・下の行・右のメニューが全部見えるように */
+@media (pointer:coarse) and (min-width:821px){
+  #textModal{padding:0}
+  #textModal .tsheet{height:100dvh;max-height:none;border-radius:0 !important;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  #textModal .tlayout{grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+}
+.ilayhd{flex-wrap:nowrap;min-width:0}
+.ilaytog{white-space:nowrap;flex:none}
+.ilayhd small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+
+/* 横向き（スマホ・タブレット）の装飾：写真は左（高さいっぱい）、マイスタイル以下とグリッド・完了などは右 */
+@media (pointer:coarse) and (orientation:landscape){
+  #textModal{padding:0}
+  #textModal .tsheet{display:grid !important;grid-template-columns:minmax(0,1fr) var(--sidecol);grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"s t" "s p" "s a";column-gap:12px;row-gap:6px;
+    height:100dvh !important;max-height:none !important;overflow:hidden !important;border-radius:0 !important;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)) !important}
+  #textModal #textTitle{grid-area:t;font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #textModal .tlayout{display:contents !important}
+  #textModal .tstage{grid-area:s;position:relative !important;top:auto !important;height:auto !important;min-height:0;box-shadow:none}
+  #textModal .tpanel{grid-area:p;overflow-y:auto !important;min-height:0 !important;overscroll-behavior:contain}
+  #textModal .tacts{grid-area:a;display:flex !important;flex-direction:column;align-items:stretch;gap:6px;margin:0}
+  #textModal .tacts .tleft{display:flex;justify-content:flex-start;min-width:0}
+  #textModal .tacts .tleft .hint{display:none}
+  #textModal .tacts .tctr{display:flex;gap:8px;justify-content:stretch}
+  #textModal .tacts .tctr .cbtn{flex:1 1 0;height:34px;padding:0 8px;min-width:0}
+  #textModal .tacts .cgrid{padding:2px 8px;width:100%;box-sizing:border-box}
+}
+
+
+/* iPad の横向き：［リセット］［写真を解除］［装飾］は調整ボタンのすぐ下、［装飾を全削除］は装飾の欄の一番下へ */
+@media (pointer:coarse) and (orientation:landscape) and (min-height:600px){
+  #cropModal.ipl .sheet{grid-template-rows:auto auto auto auto auto minmax(0,1fr);grid-template-areas:"stage head" "stage warn" "stage zoom" "stage rot" "stage mid" "stage acts"}
+  #cropModal .cpadacts{grid-area:mid;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:30px}
+  #cropModal .cpadacts .cbtn{flex:1 1 0;height:38px;min-width:0;padding:0 8px;white-space:nowrap}
+  /* ボタンの表示エリアを縦に広げて、ゆったり並べる */
+  #cropModal.ipl .sheet{row-gap:10px}
+  #cropModal.ipl .zoompair{gap:26px !important;margin-top:18px}
+  #cropModal.ipl .rotrow{gap:12px !important;row-gap:16px !important;margin-top:26px}
+  #cropModal .cpadacts .cdeco{display:contents}
+  #cropModal .cpadacts #cropReset{flex:1 0 100%;order:0}
+  #cropModal .cpadacts #cropDelete{order:1}
+  #cropModal .cpadacts .cdeco > *{order:2}
+  #cropModal.ipl .cropacts2{flex-direction:column;flex-wrap:nowrap !important;align-items:stretch;row-gap:16px !important}
+  #cropModal.ipl .cropacts2 .cgrid{width:100% !important;box-sizing:border-box;order:0 !important}
+  #cropModal.ipl .cropacts2 #cropDone{width:100%;flex:none !important;height:40px;min-height:40px;order:1 !important}
+  #cropModal.ipl .cropacts2 .cgrid{flex:none !important}
+  #textModal .tpadacts{display:flex;justify-content:stretch;padding:4px 0 10px}
+  #textModal .tpadacts .cbtn{flex:1 1 auto;height:40px}
+}
+
+/* タブレット：見出し「写真の調整（〇ページ）」、写真の情報は右端、［一覧｜見開き｜プレビュー］は写真の真ん中に */
+#cropModal.ctab #cropLabel .cmode{display:block}
+#cropModal.ctab .crophead h3 #cropLabel .cmode{font-size:14px !important;font-weight:700;color:var(--ink)}
+#cropModal.ctab #cropLabel .cpg{display:none}
+#cropLabel .cres{display:none}
+#cropModal.ctab #cropLabel .cinfo{font-weight:400;color:var(--muted)}
+/* タブレットにも、ページの解像度（横向き：写真の情報の下の行） */
+#cropModal.ctab #cropLabel .cres{display:block;font-weight:400;color:var(--muted);white-space:nowrap}
+/* タブレット縦向き：1段目に画面名（左）とページの解像度（右）、2段目に写真の情報と［一覧｜見開き｜プレビュー］を並べて真ん中に（パソコンと同じ並び） */
+@media (pointer:coarse) and (orientation:portrait){
+  #cropModal.ctab .crophead{display:grid !important;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:8px}
+  #cropModal.ctab #cropTitle,#cropModal.ctab #cropLabel{display:contents}
+  #cropModal.ctab #cropLabel .cmode{grid-row:1;grid-column:1/3;justify-self:start;white-space:nowrap}
+  #cropModal.ctab #cropLabel .cres{grid-row:1;grid-column:3/5;justify-self:end;margin-left:0;font-size:13px}
+  #cropModal.ctab #cropLabel .cinfo{grid-row:2;grid-column:2;justify-self:end;margin-left:0;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+  #cropModal.ctab .crophead .cropvseg{grid-row:2;grid-column:3;justify-self:start;width:auto !important;margin:0}
+}
+
+/* スマホを横向きにしたときの写真の調整：写真は左、調整のボタン類は右 */
+@media (pointer:coarse) and (orientation:landscape){
+  #cropModal{padding:0}
+  #cropModal .sheet{display:grid !important;grid-template-columns:minmax(0,1fr) var(--sidecol);grid-template-rows:auto auto auto auto minmax(0,1fr);
+    grid-template-areas:"stage head" "stage warn" "stage zoom" "stage rot" "stage acts";column-gap:12px;row-gap:6px;align-items:start;
+    width:100% !important;max-width:none !important;height:100dvh;max-height:none !important;border-radius:0 !important;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)) !important;overflow-y:auto}
+  #cropModal .crophead{grid-area:head;margin:0;gap:4px}
+  #cropModal .crophead h3{font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cropModal .cropstage{grid-area:stage;align-self:stretch;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;margin:0}
+  #cropModal #cropWarn{grid-area:warn;margin:0;font-size:11px;text-align:left}
+  #cropModal .zoompair{grid-area:zoom;margin:0;gap:2px}
+  #cropModal .zoompair .zoomrow{grid-template-columns:5.6em 1fr 3.4em;font-size:12px}
+  #cropModal .zoompair .zoomrow label{white-space:nowrap}
+  #cropModal .rotrow{grid-area:rot;margin:0}
+  #cropModal .cropacts2{grid-area:acts;margin:0;align-self:end}
+  #cropModal .rotrow .icon-btn{height:30px}
+  #cropModal .cropacts2 .cbtn{height:34px}
+}
+
+@media (pointer:coarse) and (orientation:landscape){
+  #cropModal .zoompair{display:flex !important;flex-direction:column;width:100%}
+  #cropModal .zoompair .zoomrow{width:100% !important}
+  #cropModal .rotrow{display:grid !important;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px !important;width:100%}
+  #cropModal .rotrow .rsep{display:none}
+  #cropModal .rotrow .icon-btn{width:100%;min-width:0;padding:0 2px;white-space:nowrap;justify-content:center;gap:3px;font-size:12px}
+  #cropModal .rotrow #fitW,#cropModal .rotrow #fitH,#cropModal .rotrow #fitC{grid-column:span 8}
+  #cropModal .rotrow #rotL,#cropModal .rotrow #rotR{grid-column:span 5}
+  #cropModal .rotrow #flipH,#cropModal .rotrow #flipV{grid-column:span 7}
+  #cropModal .cropacts2{display:flex !important;flex-wrap:wrap;justify-content:center;column-gap:6px;row-gap:0 !important;width:100%}
+  #cropModal .cropacts2 .rsep{display:none}
+  #cropModal .cropacts2 .cdeco{display:contents}
+  #cropModal .cropacts2 .cgrid{order:1;max-width:100%;min-width:0}
+  #cropModal .cropacts2 #cropTextOn{order:2}
+  #cropModal .cropacts2::after{content:'';order:3;flex-basis:100%;height:0}
+  #cropModal .cropacts2 #cropReset{order:4}#cropModal .cropacts2 #cropDelete{order:5}#cropModal .cropacts2 #cropToText{order:6}#cropModal .cropacts2 #cropDone{order:7}
+  #cropModal .cropacts2 .cbtn{flex:1 1 0;min-width:0 !important;padding:0 4px;margin-top:8px;font-size:12.5px;letter-spacing:0}
+  #cropModal .cropacts2 #cropDelete{flex-grow:1.35}
+  #cropModal .cnav{width:32px;height:32px;border-radius:50%;font-size:20px;background:rgba(0,0,0,.42);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #cropModal .cnav:disabled{opacity:0;pointer-events:none}
+}
+
+/* スマホ縦向きの写真の調整：ファイル名は1行、まわりを詰めて写真をできるだけ大きく */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:640px){
+  #cropModal{padding:8px}
+  #cropModal .sheet{padding:10px 10px 10px !important;gap:6px !important}
+  #cropModal .crophead{gap:6px;margin:0}
+  #cropModal .crophead h3{font-size:clamp(11px,3.3vw,13.5px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0;max-width:100%}
+  #cropModal .cropvseg button{padding-top:4px !important;padding-bottom:4px !important;font-size:12.5px}
+  #cropModal .cropstage{margin:0}
+  /* 切れている・低解像度の注意は、写真の外（すぐ下）に小さく1行で */
+  #cropModal #cropWarn{font-size:11px;margin:0 !important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  #cropModal .zoompair{gap:0 !important}
+  #cropModal .zoompair .zoomrow{min-height:30px;font-size:13px}
+  #cropModal .rotrow{gap:5px !important;margin:0}
+  #cropModal .rotrow .icon-btn{height:32px}
+  #cropModal .cropacts2 .cgrid{padding:2px 10px}
+  #cropModal .cropacts2 .cbtn{height:36px;margin-top:8px}
+  #cropModal .cnav{width:32px;height:32px;border-radius:50%;font-size:20px;background:rgba(0,0,0,.42);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #cropModal .cnav:disabled{opacity:0;pointer-events:none}
+  #cropModal .cnav.prev{left:6px}#cropModal .cnav.next{right:6px}
+}
+
+#cropModal .crophead h3{white-space:nowrap !important;text-overflow:clip !important;overflow:hidden;min-width:0;max-width:100%}
+#cropModal .crophead h3 *{white-space:nowrap;font-size:inherit !important}
+/* 右の列がせまいときのパーツレイヤーのボタン：文字を折り返さない */
+.iheadbtns .iadd,.iheadbtns label,.iheadbtns button{white-space:nowrap;min-width:0}
+@media (pointer:coarse) and (orientation:landscape){
+  #textModal .iheadbtns{gap:4px}
+  #textModal .iheadbtns .iadd,#textModal .iheadbtns label,#textModal .iheadbtns button{font-size:12px;padding-left:4px;padding-right:4px}
+  #textModal .tacts .cgrid{display:flex;align-items:center;gap:6px;min-width:0}
+  #textModal .tacts .cgrid select{flex:1 1 auto;min-width:0;width:auto}
+}
+
+/* 横向き：‹ › は写真の外の左右の余白に、「〇ページを調整」はその上に縦書き */
+#tStage.tvert .cnav{width:34px;height:34px;border-radius:50%;font-size:22px;top:50%}
+/* パソコン：‹ › を大きく、見やすく */
+/* 写真の調整画面の ‹ › と同じ形・大きさ（暗い背景の上なので、色だけ少し明るく） */
+#tStage.tvert.tbig .cnav{width:44px;height:72px;border-radius:6px;font-size:34px;padding:0 0 4px;background:rgba(27,28,31,.55);border:0}
+#tStage.tvert.tbig .cnav:hover:not(:disabled){background:rgba(27,28,31,.8)}
+#tStage:not(.light) .cnav,#cropModal.dk .cnav{background:rgba(255,255,255,.22) !important}
+/* 明るい背景：ページボタンを濃い色で */
+#tStage.light:not(.tvert) .tpbtn{color:#333;border-color:rgba(0,0,0,.28);background:rgba(255,255,255,.7)}
+#tStage.light:not(.tvert) .tpbtn:hover:not(:disabled){background:#fff;border-color:rgba(0,0,0,.5)}
+#tStage.tvert .cnav.prev{left:6px}#tStage.tvert .cnav.next{right:6px}
+#tStage.tvert .tpbtn{transform:translate(-50%,-100%);padding:9px 5px;font-size:11.5px;line-height:1.1}
+#tStage.tvert .tpbtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 5px}
+#tStage.tvert .tpbtn .vch{display:block;line-height:1.05;font-size:11.5px}
+#tStage.tvert .tpbtn{background:rgba(0,0,0,.42);border-color:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-height:none;white-space:nowrap;display:block;block-size:auto;inline-size:max-content;height:max-content;width:auto;box-sizing:content-box}
+/* 縦書きの「〇〇の写真を調整」は、押しやすいように 4割大きく */
+#tStage.tvert .tpbtn{padding:11px 7px}
+#tStage.tvert .tpbtn .vch{font-size:16px;line-height:1.05}
+
+/* スマホ縦：グリッドと装飾表示のスイッチを1行に */
+@media (max-width:640px){
+  .cropacts2 .cgrid{flex:1 1 0 !important;min-width:0;max-width:none !important;display:flex;align-items:center;gap:6px;padding:2px 8px}
+  .cropacts2 .cgrid .toggle .tl{display:none}
+  .cropacts2 .cgrid{gap:4px !important;padding:2px 6px !important;font-size:12px}
+  .cropacts2 .cgrid > span:first-child{font-size:12px;white-space:nowrap}
+  .cropacts2 .cgrid select{font-size:12px;padding-left:6px !important;padding-right:18px !important;min-width:4.6em !important}
+  .cropacts2 #cropTextOn{padding:2px 6px !important}
+  .cropacts2 #cropTextOn .tl{font-size:11px;margin-left:-2px}
+  .cropacts2{column-gap:5px !important}
+  #cropModal .cropvseg{max-width:100%;display:flex}
+  #cropModal .cropvseg button{flex:1 1 0;min-width:0;white-space:nowrap}
+  .cropacts2 .cgrid select{flex:1 1 auto;min-width:0;width:auto !important}
+  .cropacts2 #cropTextOn{flex:none;padding:2px 8px;white-space:nowrap}
+  .cropacts2 .cgrid,.cropacts2 #cropTextOn{margin-top:0}
+}
+
+@media (max-width:640px){
+  #cropModal .cropacts2 .cgrid select.cgridsel{font-size:12px !important;padding:0 16px 0 6px !important;min-width:0 !important;flex:1 1 auto;background-position:right 4px center !important}
+  #cropModal .cropacts2 .cgrid .toggle{transform:scale(.85);margin:0 -3px}
+  #cropModal .cropacts2 #cropTextOn .knob{transform:scale(.85)}
+}
+
+/* 横向きの写真の調整：右の列からはみ出さない（グリッドと装飾表示も1行に） */
+@media (pointer:coarse) and (orientation:landscape){
+  #cropModal .sheet{overflow-x:hidden !important}
+  #cropModal .sheet > *{min-width:0;max-width:100%;box-sizing:border-box}
+  #cropModal .cropacts2 .cgrid{flex:1 1 0 !important;min-width:0;max-width:none !important;display:flex;align-items:center;gap:4px !important;padding:2px 6px !important;font-size:12px}
+  #cropModal .cropacts2 .cgrid > span:first-child{font-size:12px;white-space:nowrap}
+  #cropModal .cropacts2 .cgrid .toggle .tl{display:none}
+  #cropModal .cropacts2 .cgrid .toggle{transform:scale(.85);margin:0 -3px}
+  #cropModal .cropacts2 .cgrid select.cgridsel{font-size:12px !important;padding:0 16px 0 6px !important;min-width:0 !important;width:auto !important;flex:1 1 auto;background-position:right 4px center !important}
+  #cropModal .cropacts2 #cropTextOn{flex:none;padding:2px 6px !important;white-space:nowrap}
+  #cropModal .cropacts2 #cropTextOn .tl{font-size:11px;margin-left:-2px}
+  #cropModal .cropacts2 #cropTextOn .knob{transform:scale(.85)}
+  #cropModal .cropacts2{column-gap:5px !important}
+  #cropModal .cropstage{overflow:hidden}
+}
+
+/* 横向きの写真の調整：一覧・見開き・プレビューは、右の列の見出しのすぐ下に（縦向きと同じ並び） */
+@media (pointer:coarse) and (orientation:landscape){
+  #cropModal .crophead{display:flex !important;flex-direction:column;align-items:stretch;gap:5px}
+  #cropModal .cropvseg{display:flex !important;width:100%;max-width:100%;margin:0}
+  #cropModal .cropvseg button{flex:1 1 0;min-width:0;white-space:nowrap;padding:3px 4px !important;font-size:12px}
+}
+
+a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;pointer-events:none !important;font:inherit !important}
+
+/* 横向きの写真の調整・装飾：右の操作の列は同じ幅（せまめ）にそろえる */
+:root{--sidecol:clamp(250px,28vw,300px)}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){ :root{--sidecol:clamp(250px,38vw,290px)} }
+#tStage.tvert .cnav.prev{left:5px}#tStage.tvert .cnav.next{right:5px}
+
+/* 入力欄はアプリ全体で同じ見た目（Synology の共有画面に合わせた形）：細い枠線・角丸6px・太字にしない・入力中は緑の縁取り */
+:root{--fld-bg:#fff;--fld-line:#dcd9d3;--fld-tx:#222;--fld-dis:#f6f5f2}
+:root[data-theme="dark"]{--fld-bg:#1f2023;--fld-line:#3a3b40;--fld-tx:#eee;--fld-dis:#2a2b2f}
+#saveName,#tStyName,#gpTitle,#gpDupName,#gpDup textarea,.shbox,
+#shareOpt input[type=text],#shareOpt input[type=password],#shareOpt input[type=datetime-local],#shareOpt input[type=date],#shareOpt select,
+.setsh-body select,#gpModal .exrow select,.tpanel textarea#tText,.ios .titxt textarea#tText,.ios #tStyName{
+  box-sizing:border-box !important;font-family:inherit !important;font-size:13.5px !important;font-weight:400 !important;letter-spacing:0 !important;
+  color:var(--fld-tx) !important;background:var(--fld-bg) !important;border:1px solid var(--fld-line) !important;border-radius:6px !important;
+  padding:6px 10px !important;box-shadow:none !important;outline:none !important;transition:border-color .15s,box-shadow .15s}
+#saveName,#tStyName,.shbox,#shareOpt input[type=text],#shareOpt input[type=password],#shareOpt input[type=datetime-local],#shareOpt input[type=date],#shareOpt select,.setsh-body select,#gpModal .exrow select,.ios #tStyName{min-height:34px}
+#gpTitle,#gpDupName,#gpDup textarea,.tpanel textarea#tText,.ios .titxt textarea#tText{line-height:1.6 !important;padding:7px 10px !important}
+#saveName:focus,#tStyName:focus,#gpTitle:focus,#gpDupName:focus,#gpDup textarea:focus,#shareOpt input:not([type=checkbox]):focus,#shareOpt select:focus,.setsh-body select:focus,#gpModal .exrow select:focus,.tpanel textarea#tText:focus,.ios .titxt textarea#tText:focus{border-color:#2A8C7F !important;box-shadow:0 0 0 3px rgba(42,140,127,.14) !important}
+.shbox,#shareOpt input:disabled,#saveName:disabled{background:var(--fld-dis) !important}
+/* BOOKの保存名は入力してほしいので、枠だけ太く濃く（入力中は同じ緑） */
+:root{--fld-strong:#9A968E}:root[data-theme="dark"]{--fld-strong:#6E6F75}
+/* 文字を入れる枠は太枠線（入れてほしい所が分かるように）。押している間はアクセント色 */
+#saveName,#shareOpt #shName,#gpTitle,#gpDupName,#shareOpt #shPw:not(:disabled),#shareOpt #shExpD:not(:disabled),#tStyName#tStyName,#tText#tText{border:2px solid var(--fld-strong) !important}
+#saveName:focus,#shareOpt #shName:focus,#gpTitle:focus,#gpDupName:focus,#shareOpt #shPw:not(:disabled):focus,#shareOpt #shExpD:not(:disabled):focus,#tStyName#tStyName:focus,#tText#tText:focus{border-color:#2A8C7F !important}
+#shareOpt input:disabled{color:#b3aea6 !important}
+
+/* マウスオーバーの説明：システム内すべて同じ黒い吹き出し（title / data-tip から自動で作る） */
+#gTip{position:fixed;z-index:2147483000;max-width:280px;padding:8px 12px;border-radius:8px;background:#2a2b2e;color:#fff;font-size:12px;font-weight:500;line-height:1.5;letter-spacing:.02em;white-space:pre-line;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s;font-family:inherit}
+#gTip.up{transform:translateY(4px)}
+#gTip.one{width:max-content;max-width:calc(100vw - 16px)}   /* BOOKのカードの名前は、1行で（画面より長いときだけ折り返す） */
+#gTip.on{opacity:1;transform:none}
+#gTip::before{content:"";position:absolute;left:var(--ax,50%);margin-left:-5px;top:-5px;border:5px solid transparent;border-bottom-color:#2a2b2e;border-top:0}
+#gTip.up::before{top:auto;bottom:-5px;border-bottom:0;border-top:5px solid #2a2b2e}
+/* 書き出しボタン：マウスオーバーで動かさない */
+#saveAll:hover,#saveSheet:hover,#saveSingles:hover{transform:none}
