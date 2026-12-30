@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com https://www.googletagmanager.com 'sha256-LJKsgd85DqXavAsHkwOXNeyQ2/C9wTtKpRSXJeaKZMQ=' 'sha256-SIYH3FdhmVgBdnhkhlhEjRUMkXVnzxkwoUxK74McsC4=' 'sha256-NPquUoo/sKHGemY1N4k7mNJ+yUSl1A5f4WOB73YbXMo=' 'sha256-PLEyj0cIg7HYH4SvSY3LWeQKhq/AgED3ADtByH0pJf0=' 'sha256-oYf8lkSkjaktsY5gH7uoblcquHSZSsRW8azINGKx8zE=' 'sha256-twLGyQ+Hn93i8OkKl3+uN1YY3gWH+VSuMKLgqKzm9TM=' 'sha256-wxob5NCMxHVq3/e28+N1S6wZBqHZgLvTb55PlSgiPWI=' 'sha256-o//kFwnJP844ceIl49z9UZygDmGXfO1pdMACS1Ag1hs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://www.googleapis.com https://drive.google.com https://*.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com; connect-src 'self' data: blob: https://www.googleapis.com https://photoslibrary.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com; frame-src 'self' https://accounts.google.com; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com https://www.googletagmanager.com 'sha256-LJKsgd85DqXavAsHkwOXNeyQ2/C9wTtKpRSXJeaKZMQ=' 'sha256-SIYH3FdhmVgBdnhkhlhEjRUMkXVnzxkwoUxK74McsC4=' 'sha256-NPquUoo/sKHGemY1N4k7mNJ+yUSl1A5f4WOB73YbXMo=' 'sha256-PLEyj0cIg7HYH4SvSY3LWeQKhq/AgED3ADtByH0pJf0=' 'sha256-oYf8lkSkjaktsY5gH7uoblcquHSZSsRW8azINGKx8zE=' 'sha256-twLGyQ+Hn93i8OkKl3+uN1YY3gWH+VSuMKLgqKzm9TM=' 'sha256-IyE2TlrGHl0zr4GFfdh1MgqfXwBGG6n9ljnAEV46AaM=' 'sha256-o//kFwnJP844ceIl49z9UZygDmGXfO1pdMACS1Ag1hs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://www.googleapis.com https://drive.google.com https://*.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com; connect-src 'self' data: blob: https://www.googleapis.com https://photoslibrary.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com; frame-src 'self' https://accounts.google.com; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <script>
 (function(){
   if(/(^|[?&])v=[^&]/.test(location.search.slice(1))) return;
@@ -9868,7 +9868,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:28px}
     return gJson(`${GAPI}/upload/drive/v3/files?uploadType=multipart&fields=id,name`, { method: 'POST', signal, headers: { 'Content-Type': `multipart/related; boundary=${bd}` }, body });
   }
   // マイドライブの「PHOTO BOOK MAKER」フォルダ（なければ作る）
-  async function gRoot(){
+  // 同時に呼ばれても、フォルダは1つだけ作る：調べ中・作成中なら、その結果をいっしょに待つ（アカウントが変われば調べ直す）
+  let rootWait = null, rootFor = '';
+  function gRoot(){
+    if(rootWait && rootFor === GD.email) return rootWait;
+    rootFor = GD.email;
+    const p = rootWait = gRootFind().finally(() => { if(rootWait === p) rootWait = null; });
+    return p;
+  }
+  async function gRootFind(){
     // 覚えているフォルダが、ドライブ側で削除されていないか確かめる（削除されていたら、新しく作る）
     if(GD.root){ try{ const r = await gJson(`${GAPI}/drive/v3/files/${encodeURIComponent(GD.root)}?fields=trashed`); if(r && !r.trashed) return GD.root; }catch(e){} GD.root = ''; }
     const f = await gList(`appProperties has { key='pbm' and value='root' } and trashed=false`, 'files(id,name)');
